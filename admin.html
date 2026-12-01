@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <title>앨범 관리 · Memory Album</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./player.css">
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="site-bar">
+    <a class="wordmark" href="./index.html"><span aria-hidden="true">✳</span> Memory Album</a>
+    <a class="nav-link" href="./index.html">감상 화면</a>
+  </div></header>
+  <main class="studio">
+    <header class="studio-heading"><h1>앨범 관리</h1><p id="storage-state"></p></header>
+    <div class="workspace">
+      <section class="card album-list" aria-labelledby="list-title">
+        <div class="card-heading"><h2 id="list-title">내 앨범</h2><button type="button" id="new-album" disabled>새 앨범</button></div>
+        <button type="button" id="connect" class="primary" hidden>Google Drive 연결</button>
+        <button type="button" id="disconnect" hidden>연결 해제</button>
+        <ul id="albums" aria-label="저장한 앨범"></ul>
+        <label id="draft-choice" hidden>이 브라우저에 저장한 초안<select id="draft-list"></select></label>
+      </section>
+      <section class="editor-region" aria-label="앨범 편집">
+        <p id="status" class="message" role="status"></p>
+        <form id="editor" hidden>
+          <fieldset id="editor-fields">
+            <section class="card">
+              <div class="card-heading"><h2>행사 정보</h2><span id="publication" class="publication"></span></div>
+              <div class="form-grid"><label>앨범 제목<input name="title" required maxlength="100" autocomplete="off"></label>
+              <label>행사명<input name="event" required maxlength="100" autocomplete="off"></label>
+              <label>학과명<input name="department" maxlength="100" autocomplete="off"></label>
+              <label>행사 날짜<input name="date" type="date"></label>
+              <label class="span-full">행사 소개<textarea name="note" rows="3" maxlength="500"></textarea></label></div>
+            </section>
+            <section class="card">
+              <div class="card-heading"><h2>사진</h2><label class="file-button" for="photo-files">사진 추가</label>
+              <input id="photo-files" type="file" accept="image/*" multiple class="visually-hidden"></div>
+              <input id="replacement" type="file" accept="image/*" hidden>
+              <p class="helper">여러 장을 한 번에 추가할 수 있습니다. 첫 사진이 처음에 표시됩니다.</p>
+              <ol id="photos" class="media-list"></ol>
+            </section>
+            <section class="card">
+              <div class="card-heading"><h2>공통 음악</h2></div>
+              <label class="music-add">등록할 곡<select id="music-select"></select></label>
+              <button type="button" id="add-track">곡 추가</button>
+              <ol id="tracks" class="media-list"></ol>
+            </section>
+            <section class="card">
+              <div class="card-heading"><h2>디자인과 슬라이드쇼</h2></div>
+              <div class="form-grid"><label>감상 디자인<select name="design"></select></label>
+              <label>기본 음악 재생 방식<select name="playback"></select></label>
+              <label>자동 전환 간격 (초)<input name="interval" type="number" min="2" max="30" required></label>
+              <label>전환 효과 길이 (밀리초)<input name="transitionMs" type="number" min="200" max="1800" required></label>
+              <label>사진 전환 효과<select name="effect"></select></label></div>
+            </section>
+            <section class="card publication-card">
+              <div class="card-heading"><h2>공개 설정</h2></div>
+              <p class="helper">링크를 받은 사람이 로그인 없이 감상할 수 있습니다. 공개 전 사진과 음원의 사용 범위를 확인해 주세요.</p>
+              <label class="check" id="consent-row"><input type="checkbox" id="consent">사진과 앨범의 링크 공개에 동의합니다.</label>
+              <label class="check" id="failure-row"><input type="checkbox" id="failure">로컬 게시 실패 재현</label>
+              <div class="actions"><button type="button" id="preview">미리보기</button><button type="button" id="save-draft">초안 저장</button><button type="submit" id="publish" class="primary">게시</button></div>
+              <div class="public-link" id="link-row" hidden>
+                <label>감상 주소<input id="album-link" readonly></label>
+                <div class="actions"><button type="button" id="copy">주소 복사</button><a id="open-view" class="button" target="_blank" rel="noopener">감상하기</a></div>
+              </div>
+              <div class="actions"><button type="button" id="unpublish" class="danger" hidden>앨범 공개 해제</button>
+                <button type="button" id="cleanup" hidden>제외 사진 공유 정리</button></div>
+            </section>
+          </fieldset>
+        </form>
+      </section>
+    </div>
+  </main>
+  <dialog id="preview-dialog" aria-labelledby="preview-title">
+    <div class="dialog-bar"><strong id="preview-title">감상 미리보기</strong>
+      <div id="preview-designs" class="preview-designs" role="group" aria-label="감상 디자인 비교"></div>
+      <form method="dialog"><button>닫기</button></form></div>
+    <div id="preview-player"></div>
+  </dialog>
+</body>
+</html>

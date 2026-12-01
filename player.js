@@ -1,0 +1,185 @@
+// NFC-Album의 공통 플레이어와 JINAN1의 단일 audio 재생 흐름을 사용한다.
+import { designs, playbackModes } from './album.js';
+import { mountSlideshow } from './slideshow.js';
+import { playlistOrder } from './playlist.js';
+
+const clock = seconds => Number.isFinite(seconds)
+  ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}` : '0:00';
+
+const photoLayer = '<div class="photo-layer" hidden><div class="photo-fill" aria-hidden="true"></div><img alt=""></div>';
+
+export function mountPlayer(root, album, options = {}) {
+  root.classList.add('album-player');
+  root.innerHTML = `<div class="album-shell">
+    <header class="album-heading"><div class="album-brand"><i aria-hidden="true"></i> Memory Album</div>
+      <div class="event-meta"><span class="event"></span><span class="department"></span><time></time></div>
+      <h1></h1><p class="note"></p></header>
+    <section class="gallery" aria-label="행사 사진"><figure class="frame" data-effect="none">
+      <p class="placeholder">등록된 사진이 없습니다.</p>${photoLayer}${photoLayer}</figure>
+      <div class="photo-controls">
+        <button type="button" aria-label="이전 사진"><span class="chevron left" aria-hidden="true"></span></button>
+        <span class="photo-count"></span>
+        <button type="button" aria-label="다음 사진"><span class="chevron right" aria-hidden="true"></span></button>
+        <button type="button" class="slideshow"><span class="slide-state" aria-hidden="true"></span><span class="control-text"></span></button>
+      </div><p class="photo-status" role="status" hidden></p>
+    </section>
+    <section class="music-card" aria-label="음악 플레이어">
+      <div class="deck"><div class="current-track"><div class="music-icon" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="now-playing"><span class="track-label">현재 곡</span><h2></h2></div>
+        <button type="button" class="shuffle" aria-label="랜덤 재생" aria-pressed="false">
+          <span class="shuffle-symbol" aria-hidden="true">⇄</span><span class="mode-text"></span></button></div>
+      <div class="transport">
+        <button type="button" aria-label="이전 곡"><span class="skip-icon" aria-hidden="true"></span></button>
+        <button type="button" class="play-button" aria-label="재생"><span class="play-icon" aria-hidden="true"></span></button>
+        <button type="button" aria-label="다음 곡"><span class="skip-icon" aria-hidden="true"></span></button>
+      </div><div class="timeline"><input class="seek" aria-label="재생 위치" type="range" min="0" max="1" step=".1" value="0" disabled>
+        <div class="time"><span>0:00</span><span>0:00</span></div></div>
+      <p class="player-error" role="status" hidden></p></div>
+      <div class="list-block"><h3>플레이리스트</h3><ol class="playlist"></ol></div>
+      <audio preload="metadata"></audio>
+    </section></div>`;
+
+  const find = selector => root.querySelector(selector);
+  const setDesign = design => {
+    root.dataset.design = Object.hasOwn(designs, design) ? design : 'cinematic';
+  };
+  setDesign(album.design);
+  find('.event').textContent = album.event;
+  find('.department').textContent = album.department;
+  find('h1').textContent = album.title || '행사 앨범';
+  find('time').dateTime = album.date;
+  find('time').textContent = album.date.replaceAll('-', '.');
+  find('.note').textContent = album.note;
+
+  const [previous, toggle, next] = root.querySelectorAll('.transport button');
+  const [elapsed, duration] = root.querySelectorAll('.time span');
+  const audio = find('audio'), seek = find('.seek'), shuffle = find('.shuffle');
+  const error = find('.player-error'), list = find('.playlist');
+  const order = playlistOrder(album.tracks.length, album.playback);
+  const session = options.mediaSession ? navigator.mediaSession : undefined;
+  let playRequest = 0;
+
+  function notice(message) {
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  async function play() {
+    if (!album.tracks.length) return;
+    const request = ++playRequest;
+    notice('');
+    try { await audio.play(); }
+    catch (failure) {
+      if (request === playRequest && failure.name !== 'AbortError') {
+        notice('재생할 수 없습니다. 다시 재생을 누르거나 다른 곡을 선택하세요.');
+      }
+    }
+  }
+
+  function pause() {
+    playRequest += 1;
+    audio.pause();
+  }
+
+  function showTrack() {
+    const song = album.tracks[order.current];
+    find('h2').textContent = song?.title || '등록된 음악이 없습니다';
+    if (!song) return;
+    if (audio.dataset.track !== song.id) {
+      playRequest += 1;
+      audio.dataset.track = song.id;
+      audio.src = song.src;
+      audio.load();
+      syncTime();
+    }
+    list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    list.children[order.current]?.firstElementChild.setAttribute('aria-current', 'true');
+    if (session && !audio.paused && typeof MediaMetadata === 'function') {
+      session.metadata = new MediaMetadata({ title: song.title, album: album.title || album.event });
+    }
+  }
+
+  function select(index, autoplay) {
+    if (index === null || !album.tracks.length) return;
+    order.select(index);
+    notice('');
+    showTrack();
+    if (autoplay) void play();
+  }
+
+  function updateMode() {
+    shuffle.setAttribute('aria-pressed', String(order.mode === 'shuffle'));
+    shuffle.querySelector('.mode-text').textContent = playbackModes[order.mode];
+  }
+
+  list.replaceChildren(...album.tracks.map((song, index) => {
+    const row = document.createElement('li'), button = document.createElement('button');
+    const number = document.createElement('span'), title = document.createElement('span');
+    number.className = 'track-number';
+    number.setAttribute('aria-hidden', 'true');
+    number.textContent = String(index + 1).padStart(2, '0');
+    title.textContent = song.title;
+    button.type = 'button';
+    button.append(number, title);
+    button.addEventListener('click', () => select(index, true));
+    row.append(button);
+    return row;
+  }));
+  find('.list-block').hidden = !album.tracks.length;
+  toggle.disabled = !album.tracks.length;
+  previous.disabled = next.disabled = shuffle.disabled = album.tracks.length < 2;
+  previous.onclick = () => select(order.previous(), !audio.paused);
+  next.onclick = () => select(order.next(), !audio.paused);
+  toggle.onclick = () => audio.paused ? void play() : pause();
+  shuffle.onclick = () => { order.toggle(); updateMode(); };
+  const handlers = {
+    play, pause,
+    previoustrack: () => select(order.previous(), true), nexttrack: () => select(order.next(), true),
+    seekto: ({ seekTime }) => { if (Number.isFinite(seekTime) && !seek.disabled) audio.currentTime = seekTime; },
+  };
+  for (const event of ['play', 'pause', 'ended', 'emptied']) {
+    audio.addEventListener(event, () => {
+      const playing = !audio.paused && !audio.ended;
+      root.dataset.playing = String(playing);
+      toggle.setAttribute('aria-label', playing ? '일시정지' : '재생');
+      if (event === 'play' && session) {
+        showTrack();
+        for (const [action, handler] of Object.entries(handlers)) {
+          try { session.setActionHandler(action, handler); } catch { /* OS가 지원하는 동작만 등록 */ }
+        }
+      }
+    });
+  }
+  audio.onended = () => select(order.next(true), true);
+  audio.onerror = () => { if (audio.hasAttribute('src')) notice('음원 파일을 불러올 수 없습니다.'); };
+  function syncTime() {
+    seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
+    seek.max = seek.disabled ? 1 : audio.duration;
+    seek.value = audio.currentTime || 0;
+    seek.style.setProperty('--progress', seek.disabled ? '0%' : `${audio.currentTime / audio.duration * 100}%`);
+    elapsed.textContent = clock(audio.currentTime);
+    duration.textContent = clock(audio.duration);
+  }
+  audio.ontimeupdate = audio.ondurationchange = audio.onemptied = syncTime;
+  seek.oninput = () => { if (!seek.disabled) audio.currentTime = Number(seek.value); };
+  showTrack();
+  updateMode();
+  const stopSlides = mountSlideshow(root, album);
+
+  return {
+    setDesign,
+    dispose() {
+      stopSlides();
+      pause();
+      audio.removeAttribute('src');
+      audio.load();
+      if (session) {
+        session.metadata = null;
+        for (const action of Object.keys(handlers)) {
+          try { session.setActionHandler(action, null); } catch { /* 미지원 동작 */ }
+        }
+      }
+      root.replaceChildren();
+    },
+  };
+}

@@ -1,0 +1,87 @@
+import { music } from './config.js';
+
+export const designs = { future: 'Future Archive', cinematic: 'Cinematic Memory', hifi: 'Digital Hi-Fi' };
+export const effects = {
+  crossfade: '크로스페이드', 'soft-fade': '소프트 페이드',
+  'slide-left': '왼쪽으로 슬라이드', 'slide-right': '오른쪽으로 슬라이드',
+  'slide-up': '위로 슬라이드', 'slide-down': '아래로 슬라이드',
+  'zoom-in': '줌 인', 'zoom-out': '줌 아웃', kenburns: 'Ken Burns',
+  layers: '입체 레이어', random: '랜덤 전환', none: '효과 없음',
+};
+export const playbackModes = { sequential: '순차 재생', shuffle: '랜덤 재생' };
+const legacyThemes = { forest: 'cinematic', sunset: 'cinematic', navy: 'future' };
+const legacyEffects = { fade: 'soft-fade', slide: 'slide-left' };
+export const validId = id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id);
+const tracks = new Map(music.map(track => [track.id, track]));
+
+export const samplePhotos = {
+  cover: './assets/cover.jpg', nature: './assets/nature.webp', sentimental: './assets/sentimental.webp',
+};
+
+export function emptyAlbum() {
+  return {
+    version: 1, revision: null, title: '', event: '', department: '', date: '', note: '',
+    theme: 'forest', design: 'cinematic', interval: 5, transitionMs: 600, effect: 'crossfade',
+    playback: 'sequential', tracks: [], photos: [],
+  };
+}
+
+export function sampleAlbum() {
+  return {
+    ...emptyAlbum(), revision: 'sample-v1', title: '함께한 순간들', event: '제4회 리빙랩 데이',
+    department: 'AI융합비즈니스학과', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.',
+    tracks: music.map(track => track.id),
+    photos: Object.keys(samplePhotos).map(id => ({ id, name: `샘플 사진 ${id}`, sample: true })),
+  };
+}
+
+export function normalizeAlbum(input) {
+  if (input?.version !== 1 || !Array.isArray(input.photos) || !Array.isArray(input.tracks)) {
+    throw new Error('앨범 정보 형식이 올바르지 않습니다.');
+  }
+  const string = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+  const photos = new Map();
+  for (const item of input.photos) {
+    if (!validId(item?.id) || photos.has(item.id)) continue;
+    const photo = { id: item.id, name: string(item.name, 160) || '앨범 사진' };
+    if (item.sample === true && Object.hasOwn(samplePhotos, item.id)) photo.sample = true;
+    if (validId(item.resourceKey)) photo.resourceKey = item.resourceKey;
+    photos.set(photo.id, photo);
+  }
+  const interval = Number(input.interval);
+  const transitionMs = Number(input.transitionMs);
+  const theme = Object.hasOwn(legacyThemes, input.theme) ? input.theme : 'forest';
+  return {
+    version: 1, revision: validId(input.revision) ? input.revision : null,
+    title: string(input.title, 100), event: string(input.event, 100), department: string(input.department, 100),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : '', note: string(input.note, 500),
+    theme, design: Object.hasOwn(designs, input.design) ? input.design : legacyThemes[theme],
+    interval: Number.isInteger(interval) && interval >= 2 && interval <= 30 ? interval : 5,
+    transitionMs: Number.isInteger(transitionMs) && transitionMs >= 200 && transitionMs <= 1800 ? transitionMs : 600,
+    effect: Object.hasOwn(effects, input.effect) ? input.effect
+      : Object.hasOwn(legacyEffects, input.effect) ? legacyEffects[input.effect] : 'crossfade',
+    playback: Object.hasOwn(playbackModes, input.playback) ? input.playback : 'sequential',
+    tracks: [...new Set(input.tracks.filter(id => tracks.has(id)))], photos: [...photos.values()],
+  };
+}
+
+export function viewerUrl(identity) {
+  const url = new URL('./index.html', import.meta.url);
+  if (identity) url.searchParams.set('album', identity.id);
+  if (identity?.resourceKey) url.searchParams.set('rk', identity.resourceKey);
+  return url.href;
+}
+
+export function playerAlbum(album, loadPhoto) {
+  return {
+    ...album,
+    tracks: album.tracks.map(id => tracks.get(id)).filter(Boolean).map(track => ({
+      ...track, src: new URL(track.path, import.meta.url).href,
+    })),
+    photos: album.photos.map(photo => {
+      if (photo.file) return { ...photo, load: () => photo.file };
+      if (photo.sample) return { ...photo, src: new URL(samplePhotos[photo.id], import.meta.url).href };
+      return { ...photo, load: signal => loadPhoto(photo, signal) };
+    }),
+  };
+}

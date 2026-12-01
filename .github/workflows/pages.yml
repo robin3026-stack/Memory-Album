@@ -1,0 +1,42 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node prepare-pages.mjs
+        env:
+          MEMORY_ALBUM_OAUTH_CLIENT_ID: ${{ vars.MEMORY_ALBUM_OAUTH_CLIENT_ID }}
+          MEMORY_ALBUM_BROWSER_KEY: ${{ secrets.MEMORY_ALBUM_BROWSER_KEY }}
+          MEMORY_ALBUM_OPERATOR_SHA256: ${{ vars.MEMORY_ALBUM_OPERATOR_SHA256 }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
