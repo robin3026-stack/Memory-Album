@@ -264,6 +264,7 @@
 }
 [data-design='aurora'] .gallery { border-radius: 21px; padding: .45rem .45rem 0; }
 [data-design='aurora'] .frame { height: clamp(145px, 43vw, 270px); border-radius: 16px; box-shadow: inset 0 0 0 1px #fff8, 0 8px 24px #29225566; }
+[data-design='aurora'] .photo-fill { filter: blur(14px) brightness(.64) saturate(.86); }
 [data-design='aurora'] .photo-controls { color: #fff; }
 [data-design='aurora'] .music-card { border-radius: 20px; }
 [data-design='aurora'] .deck { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: 'now now' 'line line' 'buttons buttons' 'error error'; padding: .65rem .85rem .45rem; gap: .05rem; }
