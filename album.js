@@ -1,6 +1,6 @@
 import { music } from './config.js';
 
-export const designs = { future: 'Future Archive', cinematic: 'Cinematic Memory', hifi: 'Digital Hi-Fi' };
+export const designs = { future: 'Future Archive', cinematic: 'Cinematic Memory', hifi: 'Digital Hi-Fi', aurora: '오로라 글래스 (Aurora Glass)' };
 export const effects = {
   crossfade: '크로스페이드', 'soft-fade': '소프트 페이드',
   'slide-left': '왼쪽으로 슬라이드', 'slide-right': '오른쪽으로 슬라이드',
