@@ -26,6 +26,7 @@ export function mountPlayer(root, album, options = {}) {
     <section class="music-card" aria-label="음악 플레이어">
       <div class="deck"><div class="current-track"><div class="music-icon" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="now-playing"><span class="track-label">현재 곡</span><h2></h2></div>
+        <button type="button" class="shuffle repeat" aria-label="한 곡 반복" aria-pressed="false">↻</button>
         <button type="button" class="shuffle" aria-label="랜덤 재생" aria-pressed="false">
           <span class="shuffle-symbol" aria-hidden="true">⇄</span><span class="mode-text"></span></button></div>
       <div class="transport">
@@ -53,7 +54,7 @@ export function mountPlayer(root, album, options = {}) {
 
   const [previous, toggle, next] = root.querySelectorAll('.transport button');
   const [elapsed, duration] = root.querySelectorAll('.time span');
-  const audio = find('audio'), seek = find('.seek'), shuffle = find('.shuffle');
+  const audio = find('audio'), seek = find('.seek'), shuffle = find('.shuffle:not(.repeat)'), repeat = find('.repeat');
   const error = find('.player-error'), list = find('.playlist');
   const order = playlistOrder(album.tracks.length, album.playback);
   const session = options.mediaSession ? navigator.mediaSession : undefined;
@@ -127,11 +128,16 @@ export function mountPlayer(root, album, options = {}) {
   }));
   find('.list-block').hidden = !album.tracks.length;
   toggle.disabled = !album.tracks.length;
+  repeat.disabled = !album.tracks.length;
   previous.disabled = next.disabled = shuffle.disabled = album.tracks.length < 2;
   previous.onclick = () => select(order.previous(), !audio.paused);
   next.onclick = () => select(order.next(), !audio.paused);
   toggle.onclick = () => audio.paused ? void play() : pause();
   shuffle.onclick = () => { order.toggle(); updateMode(); };
+  repeat.onclick = () => {
+    audio.loop = !audio.loop;
+    repeat.setAttribute('aria-pressed', String(audio.loop));
+  };
   const handlers = {
     play, pause,
     previoustrack: () => select(order.previous(), true), nexttrack: () => select(order.next(), true),
@@ -164,7 +170,7 @@ export function mountPlayer(root, album, options = {}) {
   seek.oninput = () => { if (!seek.disabled) audio.currentTime = Number(seek.value); };
   showTrack();
   updateMode();
-  const stopSlides = mountSlideshow(root, album);
+  const stopSlides = mountSlideshow(root, album, options.validatePhoto);
 
   return {
     setDesign,

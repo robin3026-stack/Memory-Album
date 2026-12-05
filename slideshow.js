@@ -13,7 +13,7 @@ const transitions = {
 };
 const available = Object.keys(transitions);
 
-export function mountSlideshow(root, album) {
+export function mountSlideshow(root, album, validatePhoto) {
   const frame = root.querySelector('.frame');
   const photoLayers = [...frame.querySelectorAll('.photo-layer')];
   const placeholder = frame.querySelector('.placeholder');
@@ -23,6 +23,7 @@ export function mountSlideshow(root, album) {
   const count = album.photos.length;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let active, animation, pending, timer, lastEffect;
+  let displayed, permissionCheck;
   let requested = 0, sliding = true;
 
   function resetLayer(layer) {
@@ -87,6 +88,7 @@ export function mountSlideshow(root, album) {
   }
 
   async function show(index) {
+    if (document.hidden) return;
     clearTimeout(timer);
     pending?.abort();
     settle();
@@ -115,6 +117,7 @@ export function mountSlideshow(root, album) {
       if (pending !== controller) return;
       layer.style.setProperty('--photo', `url("${picture.src}")`);
       reveal(layer);
+      displayed = item;
       indicator.textContent = `${requested + 1} / ${count}`;
     } catch {
       if (pending !== controller) return;
@@ -139,13 +142,48 @@ export function mountSlideshow(root, album) {
   previous.onclick = () => void show(requested - 1);
   next.onclick = () => void show(requested + 1);
   slideshow.onclick = () => { sliding = !sliding; updateControls(); schedule(); };
-  document.addEventListener('visibilitychange', schedule);
+  async function checkVisiblePhoto() {
+    if (!validatePhoto || !displayed || document.hidden || permissionCheck) return;
+    const photo = displayed;
+    const controller = new AbortController();
+    permissionCheck = controller;
+    try {
+      await validatePhoto(photo, controller.signal);
+    } catch (error) {
+      if (displayed === photo && !controller.signal.aborted && [403, 404, 410].includes(error.status)) {
+        resetLayer(active);
+        active = displayed = undefined;
+        placeholder.textContent = '사진이 더 이상 공개되지 않습니다.';
+        placeholder.hidden = false;
+      }
+    } finally {
+      if (permissionCheck === controller) permissionCheck = undefined;
+    }
+  }
+  function visibilityChanged() {
+    if (document.hidden) {
+      clearTimeout(timer);
+      pending?.abort();
+      pending = undefined;
+      permissionCheck?.abort();
+      permissionCheck = undefined;
+      settle();
+    } else {
+      if (!active && count) void show(requested);
+      else void checkVisiblePhoto();
+      schedule();
+    }
+  }
+  const permissionTimer = validatePhoto ? setInterval(checkVisiblePhoto, 60_000) : undefined;
+  document.addEventListener('visibilitychange', visibilityChanged);
   updateControls();
   if (count) void show(0);
 
   return () => {
     clearTimeout(timer);
-    document.removeEventListener('visibilitychange', schedule);
+    clearInterval(permissionTimer);
+    permissionCheck?.abort();
+    document.removeEventListener('visibilitychange', visibilityChanged);
     pending?.abort();
     pending = undefined;
     settle();

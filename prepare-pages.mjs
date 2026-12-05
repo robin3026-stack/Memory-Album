@@ -2,8 +2,8 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { productionMusic } from './music-catalog.js';
 
 const directory = new URL('./_site/', import.meta.url);
-const files = ['.nojekyll', 'index.html', 'admin.html', 'privacy.html', 'style.css', 'player.css', 'admin.js', 'viewer.js',
-  'album.js', 'config.js', 'drafts.js', 'drive.js', 'local.js', 'music-catalog.js', 'player.js', 'playlist.js', 'slideshow.js'];
+const files = ['.nojekyll', 'index.html', 'admin.html', 'privacy.html', 'terms.html', 'style.css', 'player.css', 'admin.js', 'viewer.js',
+  'album.js', 'config.js', 'drafts.js', 'drive.js', 'local.js', 'music-catalog.js', 'player.js', 'playlist.js', 'slideshow.js', 'photo-cache.js'];
 const clientId = process.env.MEMORY_ALBUM_OAUTH_CLIENT_ID?.trim() ?? '';
 const browserKey = process.env.MEMORY_ALBUM_BROWSER_KEY?.trim() ?? '';
 const operatorFingerprint = process.env.MEMORY_ALBUM_OPERATOR_SHA256?.trim() ?? '';

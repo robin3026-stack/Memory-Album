@@ -144,8 +144,8 @@ async function saveBlob(blob, metadata, file) {
 const manifest = album => new Blob([JSON.stringify(album)], { type: 'application/json' });
 const mediaTag = id => `appProperties has { key='memoryAlbumParent' and value='${id}' }`;
 
-async function readAlbum(file, publicRead) {
-  return normalizeAlbum(await json(`${filePath(file)}?alt=media`, { file, publicRead }));
+async function readAlbum(file, publicRead, signal) {
+  return normalizeAlbum(await json(`${filePath(file)}?alt=media`, { file, publicRead, signal }));
 }
 
 async function inLock(identity, task) {
@@ -198,13 +198,19 @@ export const drive = {
     return files.filter(file => file.capabilities?.canEdit === true)
       .map(file => ({ ...file, title: file.name.replace(/\.album\.json$/, '') }));
   },
-  async open(identity, publicRead = false) {
+  async open(identity, publicRead = false, signal) {
     if (!publicRead) await requireEditor(identity);
-    const album = await readAlbum(identity, publicRead);
+    const album = await readAlbum(identity, publicRead, signal);
     return { album, published: publicRead || (await permissions(identity)).length > 0 };
   },
   async photo(_identity, file, signal, publicRead = false) {
     return (await request(`${filePath(file)}?alt=media`, { file, publicRead, signal })).blob();
+  },
+  async checkPhoto(file, signal) {
+    const result = await json(`${filePath(file)}?fields=trashed,capabilities(canDownload)`, { file, signal, publicRead: true });
+    if (result.trashed || result.capabilities?.canDownload === false) {
+      throw Object.assign(new Error('사진이 공개되지 않았습니다.'), { status: 404 });
+    }
   },
   async publish(identity, draft, { progress = () => {} } = {}) {
     return inLock(identity, async () => {

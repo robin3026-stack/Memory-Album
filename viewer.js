@@ -3,6 +3,7 @@ import { local } from './local.js';
 import { drive } from './drive.js';
 import { designs, playerAlbum, validId } from './album.js';
 import { mountPlayer } from './player.js';
+import { photoCache } from './photo-cache.js';
 
 const demo = isLocalPreview;
 const storage = demo ? local : drive;
@@ -22,7 +23,11 @@ try {
   root.hidden = false;
   message.hidden = true;
   document.title = `${album.title || '행사 앨범'} · Memory Album`;
-  mountPlayer(root, playerAlbum(album, (photo, signal) => storage.photo(identity, photo, signal, true)), { mediaSession: true });
+  const photos = demo ? null : photoCache(identity, album, drive);
+  mountPlayer(root, playerAlbum(album, (photo, signal) => photos
+    ? photos.load(photo, signal) : storage.photo(identity, photo, signal, true)), {
+    mediaSession: true, validatePhoto: photos?.validate,
+  });
 } catch (error) {
   message.hidden = false;
   message.textContent = error.message || '앨범을 열 수 없습니다.';
