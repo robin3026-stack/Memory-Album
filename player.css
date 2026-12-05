@@ -197,8 +197,39 @@
   .album-player .album-shell { gap: .55rem; }
   .album-player .music-icon { display: none; }
   [data-design='hifi'] .now-playing { grid-column: 1 / -1; }
-  [data-design='hifi'] .album-shell { gap: .2rem; }
+  [data-design='hifi'] .album-shell { gap: .1rem; padding: .3rem; }
+  [data-design='hifi'] .album-heading { padding: 0 .2rem .15rem; }
+  [data-design='hifi'] .album-heading h1 { margin: .12rem 0; font-size: 1.35rem; line-height: 1.08; }
+  [data-design='hifi'] .album-heading .note { margin-top: .1rem; font-size: .78rem; line-height: 1.25; }
+  [data-design='hifi'] .album-brand { margin-bottom: .15rem; font-size: .67rem; letter-spacing: .16em; }
+  [data-design='hifi'] .frame { height: clamp(125px, 40vw, 180px); }
+  [data-design='hifi'] .current-track { display: flex; gap: .25rem; }
+  [data-design='hifi'] .shuffle { grid-column: auto; min-height: 24px; padding: .08rem .18rem; font-size: .67rem; }
+  [data-design='hifi'] .shuffle-symbol { font-size: .95rem; }
   [data-design='cinematic'] .music-card { margin-top: -.55rem; }
+}
+
+/* Keep the album controls in view on portrait phones; only the track list scrolls. */
+@media (max-width: 600px) and (min-height: 600px) and (orientation: portrait) {
+  body.viewer-page {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .viewer-page .viewer { flex: 1 1 auto; height: 0; min-height: 0; }
+  .viewer-page #album { height: 100%; min-height: 0; }
+  .viewer-page .album-player { height: 100%; min-height: 0; overflow: hidden; padding: clamp(.5rem, 2dvh, .85rem); }
+  .viewer-page .album-shell { height: 100%; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); gap: clamp(.35rem, 1.25dvh, .65rem); }
+  .viewer-page .music-card { display: grid; min-height: 0; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+  .viewer-page .list-block { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
+  .viewer-page .list-block h3 { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
+  .viewer-page .list-block h3::after { content: '스크롤해서 더 보기'; font-size: .68rem; font-weight: 500; opacity: .72; }
+  .viewer-page .playlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; padding: .1rem .12rem .55rem 0; }
+  .viewer-page .playlist::-webkit-scrollbar { width: 5px; }
+  .viewer-page .playlist::-webkit-scrollbar-thumb { background: var(--player-edge); border-radius: 5px; }
+  .viewer-page .privacy-footer { flex: 0 0 auto; padding: .25rem .5rem max(.25rem, env(safe-area-inset-bottom)); font-size: .72rem; line-height: 1.3; }
 }
 
 #preview-dialog { width: min(1260px,calc(100% - .85rem)); }
