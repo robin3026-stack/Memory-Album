@@ -21,6 +21,8 @@ export function mountPlayer(root, album, options = {}) {
         <span class="photo-count"></span>
         <button type="button" aria-label="다음 사진"><span class="chevron right" aria-hidden="true"></span></button>
         <button type="button" class="slideshow"><span class="slide-state" aria-hidden="true"></span><span class="control-text"></span></button>
+        <button type="button" class="fullscreen-audio" aria-label="음악 재생" hidden><span class="mini-play-icon" aria-hidden="true"></span><span class="mini-track-title"></span></button>
+        <button type="button" class="fullscreen-toggle" aria-label="사진 전체 화면" aria-pressed="false"><span class="fullscreen-icon" aria-hidden="true"></span><span class="fullscreen-text">전체 화면</span></button>
       </div><p class="photo-status" role="status" hidden></p>
     </section>
     <section class="music-card" aria-label="음악 플레이어">
@@ -56,9 +58,14 @@ export function mountPlayer(root, album, options = {}) {
   const [elapsed, duration] = root.querySelectorAll('.time span');
   const audio = find('audio'), seek = find('.seek'), shuffle = find('.shuffle:not(.repeat)'), repeat = find('.repeat');
   const error = find('.player-error'), list = find('.playlist');
+  const gallery = find('.gallery');
+  const fullscreenButton = find('.fullscreen-toggle');
+  const fullscreenAudio = find('.fullscreen-audio');
+  const miniTrackTitle = find('.mini-track-title');
   const order = playlistOrder(album.tracks.length, album.playback);
   const session = options.mediaSession ? navigator.mediaSession : undefined;
   let playRequest = 0;
+  let photoFullscreen = false;
 
   function notice(message) {
     error.textContent = message;
@@ -84,7 +91,9 @@ export function mountPlayer(root, album, options = {}) {
 
   function showTrack() {
     const song = album.tracks[order.current];
-    find('h2').textContent = song?.title || '등록된 음악이 없습니다';
+    const title = song?.title || '등록된 음악이 없습니다';
+    find('h2').textContent = title;
+    miniTrackTitle.textContent = title;
     if (!song) return;
     if (audio.dataset.track !== song.id) {
       playRequest += 1;
@@ -129,10 +138,47 @@ export function mountPlayer(root, album, options = {}) {
   find('.list-block').hidden = !album.tracks.length;
   toggle.disabled = !album.tracks.length;
   repeat.disabled = !album.tracks.length;
+  fullscreenAudio.hidden = !album.tracks.length;
+  fullscreenButton.disabled = !album.photos.length;
   previous.disabled = next.disabled = shuffle.disabled = album.tracks.length < 2;
   previous.onclick = () => select(order.previous(), !audio.paused);
   next.onclick = () => select(order.next(), !audio.paused);
-  toggle.onclick = () => audio.paused ? void play() : pause();
+  toggle.onclick = fullscreenAudio.onclick = () => audio.paused ? void play() : pause();
+
+  function syncFullscreen(active) {
+    photoFullscreen = active;
+    gallery.classList.toggle('is-fullscreen', active);
+    root.dataset.photoFullscreen = String(active);
+    fullscreenButton.setAttribute('aria-pressed', String(active));
+    fullscreenButton.setAttribute('aria-label', active ? '전체 화면 닫기' : '사진 전체 화면');
+    fullscreenButton.querySelector('.fullscreen-text').textContent = active ? '화면 축소' : '전체 화면';
+  }
+
+  async function setPhotoFullscreen(active) {
+    if (active && !album.photos.length) return;
+    syncFullscreen(active);
+    if (active) {
+      if (document.fullscreenElement !== gallery && typeof gallery.requestFullscreen === 'function') {
+        try { await gallery.requestFullscreen(); } catch { /* CSS 전체 화면 유지 */ }
+      }
+    } else if (document.fullscreenElement === gallery && typeof document.exitFullscreen === 'function') {
+      try { await document.exitFullscreen(); } catch { /* 이미 종료됨 */ }
+    }
+  }
+
+  const onKeyDown = event => {
+    if (event.key === 'Escape' && photoFullscreen && document.fullscreenElement !== gallery) {
+      void setPhotoFullscreen(false);
+    }
+  };
+  const onFullscreenChange = () => {
+    if (photoFullscreen && document.fullscreenElement !== gallery) {
+      syncFullscreen(false);
+    }
+  };
+  fullscreenButton.onclick = () => void setPhotoFullscreen(!photoFullscreen);
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('fullscreenchange', onFullscreenChange);
   shuffle.onclick = () => { order.toggle(); updateMode(); };
   repeat.onclick = () => {
     audio.loop = !audio.loop;
@@ -148,6 +194,7 @@ export function mountPlayer(root, album, options = {}) {
       const playing = !audio.paused && !audio.ended;
       root.dataset.playing = String(playing);
       toggle.setAttribute('aria-label', playing ? '일시정지' : '재생');
+      fullscreenAudio.setAttribute('aria-label', playing ? '음악 일시정지' : '음악 재생');
       if (event === 'play' && session) {
         showTrack();
         for (const [action, handler] of Object.entries(handlers)) {
@@ -175,6 +222,9 @@ export function mountPlayer(root, album, options = {}) {
   return {
     setDesign,
     dispose() {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      if (photoFullscreen) void setPhotoFullscreen(false);
       stopSlides();
       pause();
       audio.removeAttribute('src');
