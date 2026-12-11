@@ -1,5 +1,15 @@
 # Memory-Album 개발 및 운영 기록
 
+## 리빙랩 블루(Living Lab Blue) 테마 작업 · 2026년 12월 11일 (wip/livinglab-design)
+
+- `album.js`의 `designs`에 `livinglab`('리빙랩 블루 (Living Lab Blue)')을 추가하고, 기존 `aurora` 테마는 원본 색감 그대로 유지했다. (`sampleAlbum()` 로컬 미리보기 기본값은 `livinglab`으로 설정, `playbackModes`는 `순서` / `랜덤`으로 변경)
+- `player.js`·`player.css`에 다음 UI를 반영했다:
+  - `REMEMBER 창업경영금융학과 ↗` (`https://blog.naver.com/2022startup`) / `WELCOME AI융합비즈니스학과 ↗` (`https://blog.naver.com/2026startup`) 학과 블로그 바로가기 배지
+  - `1곡` 꼬리물기 화살표 반복 버튼(`svg.repeat-orbit`) 및 `순서 | 랜덤` 분할 스위치
+  - 밝은 화이트·스카이 블루 보케 아트워크(`assets/livinglab-bg.jpg`)와 테두리 없는 화이트 글래스 카드·딥 네이비 텍스트·코발트 블루 스퀘어클 재생 버튼·주황 포인트(`#ff7a18`)
+- `prepare-pages.mjs` 빌드 복사 목록에 `assets/livinglab-bg.jpg`를 추가했다.
+- 로컬 서버(`http://127.0.0.1:8765`)에서 `index.html`, `player.css`, `assets/livinglab-bg.jpg`의 `200 OK` 응답을 확인했다. 마지막 화이트 보케 라이트 테마 전환 후 실기기·브라우저 최종 시각 검증 및 `main` 병합/배포는 남아 있다.
+
 ## 사진 전체 화면 모드 · 2026년 12월 10일
 
 - `player.js`와 `player.css`에 사진 전체 화면 전환(`전체 화면` / `화면 축소`, `Esc` 키 종료, 브라우저 Fullscreen API 및 CSS 고정 뷰포트 폴백)을 추가했다.

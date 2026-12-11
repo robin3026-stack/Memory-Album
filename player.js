@@ -13,7 +13,7 @@ export function mountPlayer(root, album, options = {}) {
   root.innerHTML = `<div class="album-shell">
     <header class="album-heading"><div class="album-brand"><i aria-hidden="true"></i> Memory Album</div>
       <div class="event-meta"><span class="event"></span><span class="department"></span><time></time></div>
-      <h1></h1><p class="note"></p></header>
+      <h1></h1><p class="note"></p><div class="department-bridge" hidden><a class="bridge-chip remember" href="https://blog.naver.com/2022startup" target="_blank" rel="noopener noreferrer" title="창업경영금융학과 블로그 바로가기"><span class="bridge-kicker">REMEMBER</span><span class="bridge-name">창업경영금융학과</span><span class="bridge-arrow" aria-hidden="true">↗</span></a><a class="bridge-chip welcome" href="https://blog.naver.com/2026startup" target="_blank" rel="noopener noreferrer" title="AI융합비즈니스학과 블로그 바로가기"><span class="bridge-kicker">WELCOME</span><span class="bridge-name">AI융합비즈니스학과</span><span class="bridge-arrow" aria-hidden="true">↗</span></a></div></header>
     <section class="gallery" aria-label="행사 사진"><figure class="frame" data-effect="none">
       <p class="placeholder">등록된 사진이 없습니다.</p>${photoLayer}${photoLayer}</figure>
       <div class="photo-controls">
@@ -28,9 +28,8 @@ export function mountPlayer(root, album, options = {}) {
     <section class="music-card" aria-label="음악 플레이어">
       <div class="deck"><div class="current-track"><div class="music-icon" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="now-playing"><span class="track-label">현재 곡</span><h2></h2></div>
-        <button type="button" class="shuffle repeat" aria-label="한 곡 반복" aria-pressed="false">↻</button>
-        <button type="button" class="shuffle" aria-label="랜덤 재생" aria-pressed="false">
-          <span class="shuffle-symbol" aria-hidden="true">⇄</span><span class="mode-text"></span></button></div>
+        <button type="button" class="shuffle repeat" aria-label="한 곡 반복" aria-pressed="false" title="한 곡 반복"><svg class="repeat-orbit" viewBox="0 0 44 28" aria-hidden="true"><path d="M2.5 12 A9.5 9.5 0 0 1 12 2.5 H32 A9.5 9.5 0 0 1 41 10.5"/><polyline points="37.8,8.3 41.2,11 43,7"/><path d="M41.5 16 A9.5 9.5 0 0 1 32 25.5 H12 A9.5 9.5 0 0 1 3 17.5"/><polyline points="6.2,19.7 2.8,17 1,21"/></svg><span class="repeat-text">1곡</span></button>
+        <button type="button" class="shuffle mode-switch" aria-label="순서/랜덤 전환" aria-pressed="false" title="순서/랜덤 전환"><span class="mode-option" data-mode="sequential">순서</span><span class="mode-divider" aria-hidden="true"></span><span class="mode-option" data-mode="shuffle">랜덤</span></button></div>
       <div class="transport">
         <button type="button" aria-label="이전 곡"><span class="skip-icon" aria-hidden="true"></span></button>
         <button type="button" class="play-button" aria-label="재생"><span class="play-icon" aria-hidden="true"></span></button>
@@ -44,7 +43,9 @@ export function mountPlayer(root, album, options = {}) {
 
   const find = selector => root.querySelector(selector);
   const setDesign = design => {
-    root.dataset.design = Object.hasOwn(designs, design) ? design : 'cinematic';
+    const resolved = Object.hasOwn(designs, design) ? design : 'cinematic';
+    root.dataset.design = resolved;
+    find('.department-bridge').hidden = resolved !== 'livinglab';
   };
   setDesign(album.design);
   find('.event').textContent = album.event;
@@ -119,7 +120,8 @@ export function mountPlayer(root, album, options = {}) {
 
   function updateMode() {
     shuffle.setAttribute('aria-pressed', String(order.mode === 'shuffle'));
-    shuffle.querySelector('.mode-text').textContent = playbackModes[order.mode];
+    shuffle.dataset.mode = order.mode;
+    shuffle.setAttribute('aria-label', `재생 방식 전환 (현재 ${playbackModes[order.mode]})`);
   }
 
   list.replaceChildren(...album.tracks.map((song, index) => {
