@@ -112,3 +112,9 @@ body.viewer-page::after {
   text-shadow: 0 1px 2px rgba(0, 0, 0, .18);
 }
 body.viewer-page:has(.is-fullscreen)::after { display: none; }
+@media (max-width: 600px) {
+  .privacy-footer {
+    text-align: left;
+    padding-inline: .85rem 8.5rem;
+  }
+}

@@ -2,7 +2,7 @@
 
 ## 창경&AI융합 디자인 · 음원 캐시 · 사진 프리로드 · 워터마크 · 2026년 12월 12일
 
-- `album.js`, `player.js`, `player.css`에 `창경&AI융합`(`livinglab`) 감상 디자인(딥 로열 블루·트와일라잇 노을 대각선 배색, LP 레코드 플레이어 카드, `REMEMBER 창업경영금융학과` / `WELCOME AI융합비즈니스학과` 바로가기, `1곡` 반복·`순서 | 랜덤` 전환)을 추가했다.
+- `album.js`, `player.js`, `player.css`에 `창경&AI융합`(`livinglab`) 감상 디자인(파랑·주황 5:5 대각선 트와일라잇 배색, LP 레코드 플레이어 카드, `REMEMBER 창업경영금융학과` / `WELCOME AI융합비즈니스학과` 바로가기, `1곡` 반복·`순서 | 랜덤` 전환)을 추가했다.
 - `audio-cache.js`를 추가하고 `player.js`, `prepare-pages.mjs`에 연결해 재생한 음원을 메모리(16 MiB)와 브라우저 `Cache API`(80 MiB, 30일)에 저장해 반복 재생·재방문 시 재다운로드 없이 재생하도록 개선했다.
 - `slideshow.js`와 `player.css`에 다음 1~2장 백그라운드 프리로드와 첫 사진 로딩 쉬머(`frame-shimmer`)를 적용해 `"사진을 불러오는 중입니다."` 문구 반복 노출과 전환 지연을 줄였다.
 - `style.css`와 `AGENTS.md`에 현재 및 향후 모든 페이지 우측 하단에 은은하게 표시되는 `라포에버(RaForever)` 워터마크(전체 화면 시 자동 숨김)를 추가했고, `config.js`에서 로컬 미리보기도 운영 15곡 카탈로그를 사용하도록 맞췄다.
