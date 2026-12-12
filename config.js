@@ -18,4 +18,4 @@ const sampleMusic = [
   { id: 'evening', title: '저녁의 선율 · 샘플', path: './assets/evening.wav' },
 ];
 
-export const music = config.mode === 'local' ? sampleMusic : productionMusic;
+export const music = productionMusic.length ? productionMusic : sampleMusic;

@@ -23,8 +23,52 @@ export function mountSlideshow(root, album, validatePhoto) {
   const count = album.photos.length;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let active, animation, pending, timer, lastEffect;
-  let displayed, permissionCheck;
-  let requested = 0, sliding = true;
+  let displayed, permissionCheck, preloadState;
+  let requested = 0, sliding = true, initialPending = count > 0;
+
+  function abortPreload() {
+    preloadState?.controller.abort();
+    preloadState = undefined;
+  }
+
+  function preloadAhead(currentIndex) {
+    abortPreload();
+    if (count < 2 || document.hidden) return;
+    const targets = [...new Set([1, 2].map(offset => (currentIndex + offset) % count))]
+      .filter(index => index !== currentIndex);
+    if (!targets.length) return;
+    const controller = new AbortController();
+    const state = { controller, currentTarget: null, promise: null };
+    preloadState = state;
+    void (async () => {
+      for (const index of targets) {
+        if (controller.signal.aborted || document.hidden || preloadState !== state) return;
+        const item = album.photos[index];
+        if (!item) continue;
+        state.currentTarget = index;
+        try {
+          if (item.load) {
+            const task = item.load(controller.signal);
+            state.promise = task;
+            await task;
+          } else if (item.src) {
+            const img = new Image();
+            img.src = item.src;
+            state.promise = img.decode().catch(() => {});
+            await state.promise;
+          }
+        } catch {
+          // 백그라운드 프리로드 실패는 현재 감상 화면에 오류를 띄우지 않는다.
+        } finally {
+          if (state.currentTarget === index) {
+            state.currentTarget = null;
+            state.promise = null;
+          }
+        }
+      }
+      if (preloadState === state) preloadState = undefined;
+    })();
+  }
 
   function resetLayer(layer) {
     if (!layer) return;
@@ -62,12 +106,29 @@ export function mountSlideshow(root, album, validatePhoto) {
     active?.setAttribute('aria-hidden', 'true');
     active = layer;
     layer.removeAttribute('aria-hidden');
+    frame.removeAttribute('data-loading');
+    initialPending = false;
     placeholder.hidden = true;
     layer.hidden = false;
     layer.classList.add('arriving');
-    if (!hadPhoto || reducedMotion.matches || album.effect === 'none' || typeof layer.animate !== 'function') {
+    if (reducedMotion.matches || album.effect === 'none' || typeof layer.animate !== 'function') {
       frame.dataset.effect = 'none';
       settle();
+      return;
+    }
+    if (!hadPhoto) {
+      frame.dataset.effect = 'soft-fade';
+      frame.dataset.transitioning = '';
+      const running = layer.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 320, easing: 'ease-out',
+      });
+      animation = running;
+      void running.finished.then(() => {
+        if (animation === running) {
+          settle();
+          schedule();
+        }
+      }).catch(() => {});
       return;
     }
     const choices = album.effect === 'random' ? available.filter(effect => effect !== lastEffect) : [album.effect];
@@ -96,14 +157,19 @@ export function mountSlideshow(root, album, validatePhoto) {
     const item = album.photos[requested];
     const layer = photoLayers.find(candidate => candidate !== active);
     const picture = layer.querySelector('img');
+    const reusedPreload = preloadState?.currentTarget === requested && item.load ? preloadState.promise : null;
+    if (!reusedPreload) abortPreload();
     const controller = new AbortController();
     pending = controller;
     let deadline;
-    if (!active) placeholder.textContent = '사진을 불러오는 중입니다.';
+    if (!active && initialPending) {
+      placeholder.hidden = true;
+      frame.dataset.loading = 'true';
+    }
     status.hidden = true;
     try {
       const load = async () => {
-        const blob = item.load ? await item.load(controller.signal) : null;
+        const blob = item.load ? await (reusedPreload ?? item.load(controller.signal)) : null;
         if (controller.signal.aborted) return;
         if (blob) layer.objectUrl = URL.createObjectURL(blob);
         picture.src = layer.objectUrl ?? item.src;
@@ -119,14 +185,20 @@ export function mountSlideshow(root, album, validatePhoto) {
       reveal(layer);
       displayed = item;
       indicator.textContent = `${requested + 1} / ${count}`;
+      preloadAhead(requested);
     } catch {
       if (pending !== controller) return;
       controller.abort();
       resetLayer(layer);
+      frame.removeAttribute('data-loading');
+      initialPending = false;
       if (active) {
         status.textContent = '다음 사진을 불러올 수 없습니다.';
         status.hidden = false;
-      } else placeholder.textContent = '사진을 불러올 수 없습니다.';
+      } else {
+        placeholder.textContent = '사진을 불러올 수 없습니다.';
+        placeholder.hidden = false;
+      }
     } finally {
       clearTimeout(deadline);
       if (pending === controller) {
@@ -165,12 +237,16 @@ export function mountSlideshow(root, album, validatePhoto) {
       clearTimeout(timer);
       pending?.abort();
       pending = undefined;
+      abortPreload();
       permissionCheck?.abort();
       permissionCheck = undefined;
       settle();
     } else {
       if (!active && count) void show(requested);
-      else void checkVisiblePhoto();
+      else {
+        void checkVisiblePhoto();
+        preloadAhead(requested);
+      }
       schedule();
     }
   }
@@ -186,6 +262,8 @@ export function mountSlideshow(root, album, validatePhoto) {
     document.removeEventListener('visibilitychange', visibilityChanged);
     pending?.abort();
     pending = undefined;
+    abortPreload();
+    frame.removeAttribute('data-loading');
     settle();
     resetLayer(active);
   };

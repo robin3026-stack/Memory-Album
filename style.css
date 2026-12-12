@@ -94,3 +94,21 @@ dialog::backdrop { background: #132620b0; }
   .studio { padding: 1.5rem .75rem 2rem; }
   .site-bar { padding-inline: .8rem; min-height: 57px; }
 }
+body::after {
+  content: 'RaForever';
+  position: fixed;
+  right: max(.75rem, env(safe-area-inset-right));
+  bottom: max(.48rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  pointer-events: none;
+  user-select: none;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: rgba(32, 46, 42, .32);
+}
+body.viewer-page::after {
+  color: rgba(255, 255, 255, .36);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+}
+body.viewer-page:has(.is-fullscreen)::after { display: none; }

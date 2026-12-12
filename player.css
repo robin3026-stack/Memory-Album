@@ -41,6 +41,23 @@
 .album-player .gallery { position: relative; overflow: visible; }
 .album-player .frame { display: grid; place-items: center; position: relative; isolation: isolate; overflow: hidden; width: 100%;
   height: clamp(150px, 49vw, 280px); aspect-ratio: auto; margin: 0; background: #161f2e; }
+.album-player .frame[data-loading='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .16) 48%, transparent 76%);
+  background-size: 220% 100%;
+  animation: frame-shimmer 1.55s ease-in-out infinite;
+}
+@keyframes frame-shimmer {
+  from { background-position: 160% 0; }
+  to { background-position: -60% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .album-player .frame[data-loading='true']::before { animation: none; opacity: .5; }
+}
 .album-player .frame .placeholder { position: relative; display: block; inset: auto; color: var(--player-muted); font-size: .88rem; }
 .photo-layer { position: absolute; inset: 0; z-index: 1; }
 .photo-layer.arriving { z-index: 2; }
@@ -149,6 +166,14 @@
 .track-label { display: block; color: var(--player-muted); font-size: .73rem; line-height: 1.14; }
 .album-player .current-track h2 { font-size: .97rem; font-weight: 680; line-height: 1.28; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .album-player .shuffle { padding: .25rem .47rem; gap: .35rem; justify-self: end; color: var(--player-muted); min-height: 32px; }
+.album-player .shuffle.repeat { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 28px; min-height: 28px; padding: 0; }
+.repeat-orbit { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.repeat-text { position: relative; font-size: .71rem; font-weight: 700; line-height: 1; }
+.album-player .mode-switch { display: inline-flex; align-items: center; padding: 2px; gap: 0; min-height: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--player-edge); }
+.mode-option { padding: .2rem .45rem; border-radius: 999px; font-size: .71rem; font-weight: 700; line-height: 1; color: var(--player-muted); transition: background .16s ease, color .16s ease; }
+.mode-divider { width: 1px; height: 11px; background: var(--player-edge); flex: 0 0 auto; }
+.mode-switch[data-mode='sequential'] .mode-option[data-mode='sequential'],
+.mode-switch[data-mode='shuffle'] .mode-option[data-mode='shuffle'] { background: var(--player-control); color: var(--player-accent); }
 .shuffle-symbol { font-size: 1.15rem; font-weight: 750; line-height: 1; }
 .album-player .shuffle[aria-pressed='true'] { color: var(--player-accent); background: var(--player-control); border-color: var(--player-edge); }
 .album-player .transport { grid-area: buttons; display: flex; align-items: center; justify-content: center; gap: .12rem; margin: 0; }
@@ -305,15 +330,19 @@
   .viewer-page .playlist::-webkit-scrollbar { width: 5px; }
   .viewer-page .playlist::-webkit-scrollbar-thumb { background: var(--player-edge); border-radius: 5px; }
   .viewer-page .privacy-footer { flex: 0 0 auto; padding: .25rem .5rem max(.25rem, env(safe-area-inset-bottom)); font-size: .72rem; line-height: 1.3; }
-  .viewer-page [data-design='aurora'] .album-heading { padding: 0 .2rem; }
-  .viewer-page [data-design='aurora'] .album-brand { margin-bottom: .15rem; font-size: .68rem; }
-  .viewer-page [data-design='aurora'] .album-heading h1 { margin: .1rem 0; font-size: clamp(1.35rem, 5.6vw, 1.65rem); line-height: 1.08; }
-  .viewer-page [data-design='aurora'] .album-heading .note { margin-top: .08rem; font-size: .78rem; line-height: 1.22; }
-  .viewer-page [data-design='aurora'] .event-meta { font-size: .7rem; line-height: 1.2; gap: .05rem .35rem; }
-  .viewer-page [data-design='aurora'] .frame { height: clamp(200px, 35dvh, 310px); }
-  .viewer-page [data-design='aurora'] .gallery { padding: .3rem .3rem 0; }
-  .viewer-page [data-design='aurora'] .deck { padding: .25rem .55rem .25rem; }
-  .viewer-page [data-design='aurora'] .list-block { padding: .28rem .5rem .35rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-heading { padding: 0 .2rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-brand { margin-bottom: .15rem; font-size: .68rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-heading h1 { margin: .1rem 0; font-size: clamp(1.35rem, 5.6vw, 1.65rem); line-height: 1.08; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-heading .note { margin-top: .08rem; font-size: .78rem; line-height: 1.22; }
+  .viewer-page [data-design='livinglab'] .department-bridge { margin-top: .24rem; gap: .22rem; }
+  .viewer-page [data-design='livinglab'] .bridge-chip { padding: .15rem .36rem; gap: .2rem; font-size: .63rem; }
+  .viewer-page [data-design='livinglab'] .bridge-kicker { font-size: .53rem; letter-spacing: .05em; }
+  .viewer-page [data-design='livinglab'] .bridge-arrow { font-size: .61rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .event-meta { font-size: .7rem; line-height: 1.2; gap: .05rem .35rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .frame { height: clamp(200px, 35dvh, 310px); }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .gallery { padding: .3rem .3rem 0; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .deck { padding: .25rem .55rem .25rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .list-block { padding: .28rem .5rem .35rem; }
 }
 
 #preview-dialog { width: min(1260px,calc(100% - .85rem)); }
@@ -323,52 +352,465 @@
 #preview-dialog .preview-designs button[aria-pressed='true'] { background: var(--accent); color: white; }
 #preview-dialog #preview-player { display: block; padding: clamp(.72rem, 3.15vw, 2.1rem); }
 
-/* Aurora Glass */
+/* Aurora Glass & Living Lab Blue shared layout */
 .album-player[data-design='aurora'] {
   --player-ink: #fffaff; --player-muted: #e4e6ff; --player-accent: #f59cde;
   --player-edge: #e8e9ff55; --player-control: #ddd6ff32;
+  --glass-bg: linear-gradient(140deg,#f7e5ff42,#bccbff26 45%,#526ec638);
+  --glass-shadow: inset 0 1px 0 #ffffff70, inset 0 -1px 0 #d3caff33, 0 12px 35px #1c32605c;
+  --heading-shadow: 0 2px 12px #273a7790;
+  --brand-ink: #f9e9ff;
+  --frame-shadow: inset 0 0 0 1px #fff8, 0 8px 24px #29225566;
+  --title-glow: 0 0 16px #ffb6ef99;
+  --icon-bg: linear-gradient(135deg,#e8a8ef99,#778efc66);
+  --play-ink: #7862d0;
+  --play-bg: linear-gradient(145deg,#fff,#d8ddff);
+  --play-shadow: 0 4px 16px #2d286c77,inset 0 1px 3px #fff;
+  --seek-fill: #f6a5de;
+  --seek-track: #e0ddff55;
+  --thumb-bg: #f49bdb;
+  --thumb-glow: 0 0 9px #ffa9e6;
+  --track-border: #ffffff25;
+  --track-bg: linear-gradient(115deg,#e6dfff25,#b8c7ff1c);
+  --track-active-bg: linear-gradient(110deg,#f2bcfa55,#a0a9ff45);
+  --track-active-border: #fff9;
+  --track-active-shadow: 0 0 15px #e3a5ff55,inset 0 1px #fff6;
+  --breathe-glow: #f7b7ff88;
   background: radial-gradient(ellipse at 15% 8%,#e8a4e590,transparent 38%), radial-gradient(ellipse at 88% 34%,#436fddaa,transparent 45%), radial-gradient(ellipse at 65% 90%,#e79fe890,transparent 44%), linear-gradient(155deg,#a2a8e6,#5559ac 52%,#334f9c);
 }
-[data-design='aurora'] .album-shell { gap: .65rem; max-width: 1080px; }
-[data-design='aurora'] .album-heading { padding: .1rem .4rem; text-shadow: 0 2px 12px #273a7790; }
-[data-design='aurora'] .album-brand { color: #f9e9ff; letter-spacing: .12em; }
-[data-design='aurora'] .gallery, [data-design='aurora'] .music-card {
-  border: 1px solid #ffffff70; background: linear-gradient(140deg,#f7e5ff42,#bccbff26 45%,#526ec638);
-  box-shadow: inset 0 1px 0 #ffffff70, inset 0 -1px 0 #d3caff33, 0 12px 35px #1c32605c;
+:is([data-design='aurora'], [data-design='livinglab']) .album-shell { gap: .65rem; max-width: 1080px; }
+:is([data-design='aurora'], [data-design='livinglab']) .album-heading { padding: .1rem .4rem; text-shadow: var(--heading-shadow); }
+:is([data-design='aurora'], [data-design='livinglab']) .album-brand { color: var(--brand-ink); letter-spacing: .12em; }
+:is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen),
+:is([data-design='aurora'], [data-design='livinglab']) .music-card {
+  border: 1px solid #ffffff62; background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
 }
-[data-design='aurora'] .gallery { border-radius: 21px; padding: .45rem .45rem 0; }
-[data-design='aurora'] .frame { height: clamp(145px, 43vw, 270px); border-radius: 16px; box-shadow: inset 0 0 0 1px #fff8, 0 8px 24px #29225566; }
-[data-design='aurora'] .photo-fill { filter: blur(14px) brightness(.64) saturate(.86); }
-[data-design='aurora'] .photo-controls { color: #fff; }
-[data-design='aurora'] .music-card { border-radius: 20px; }
-[data-design='aurora'] .deck { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: 'now now' 'line line' 'buttons buttons' 'error error'; padding: .65rem .85rem .45rem; gap: .05rem; }
-[data-design='aurora'] .current-track h2 { text-shadow: 0 0 16px #ffb6ef99; }
-[data-design='aurora'] .music-icon { border-radius: 50%; background: linear-gradient(135deg,#e8a8ef99,#778efc66); }
-[data-design='aurora'] .transport { gap: 1rem; }
-[data-design='aurora'] .transport .play-button { width: 43px; height: 43px; color: #7862d0; background: linear-gradient(145deg,#fff,#d8ddff); border: 1px solid #fff; box-shadow: 0 4px 16px #2d286c77,inset 0 1px 3px #fff; }
-[data-design='aurora'] .seek::-webkit-slider-runnable-track { background: linear-gradient(to right,#f6a5de var(--progress,0%),#e0ddff55 var(--progress,0%)); }
-[data-design='aurora'] .seek::-webkit-slider-thumb { background: #f49bdb; box-shadow: 0 0 9px #ffa9e6; }
-[data-design='aurora'] .list-block { border-top: 1px solid #ffffff3b; padding: .45rem .65rem .65rem; }
-[data-design='aurora'] .playlist { gap: .28rem; }
-[data-design='aurora'] .playlist button { border: 1px solid #ffffff25; border-radius: 12px; background: linear-gradient(115deg,#e6dfff25,#b8c7ff1c); box-shadow: inset 0 1px #ffffff21; }
-[data-design='aurora'] .playlist button[aria-current] { background: linear-gradient(110deg,#f2bcfa55,#a0a9ff45); border-color: #fff9; box-shadow: 0 0 15px #e3a5ff55,inset 0 1px #fff6; }
-[data-design='aurora'][data-playing='true'] .music-icon { animation: aurora-breathe 3s ease-in-out infinite alternate; }
-@keyframes aurora-breathe { to { box-shadow: 0 0 14px #f7b7ff88; } }
-@media (prefers-reduced-motion: reduce) { [data-design='aurora'][data-playing='true'] .music-icon { animation: none; } }
+:is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) { border-radius: 21px; padding: .45rem .45rem 0; }
+:is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .frame { height: clamp(145px, 43vw, 270px); border-radius: 16px; box-shadow: var(--frame-shadow); }
+:is([data-design='aurora'], [data-design='livinglab']) .photo-fill { filter: blur(14px) brightness(.64) saturate(.86); }
+:is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .photo-controls { color: #fff; }
+:is([data-design='aurora'], [data-design='livinglab']) .music-card { border-radius: 20px; }
+:is([data-design='aurora'], [data-design='livinglab']) .deck { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: 'now now' 'line line' 'buttons buttons' 'error error'; padding: .65rem .85rem .45rem; gap: .05rem; }
+:is([data-design='aurora'], [data-design='livinglab']) .current-track h2 { text-shadow: var(--title-glow); }
+:is([data-design='aurora'], [data-design='livinglab']) .music-icon { border-radius: 50%; background: var(--icon-bg); }
+:is([data-design='aurora'], [data-design='livinglab']) .transport { gap: 1rem; }
+:is([data-design='aurora'], [data-design='livinglab']) .transport .play-button { width: 43px; height: 43px; color: var(--play-ink); background: var(--play-bg); border: 1px solid #fff; box-shadow: var(--play-shadow); }
+:is([data-design='aurora'], [data-design='livinglab']) .seek::-webkit-slider-runnable-track { background: linear-gradient(to right,var(--seek-fill) var(--progress,0%),var(--seek-track) var(--progress,0%)); }
+:is([data-design='aurora'], [data-design='livinglab']) .seek::-webkit-slider-thumb { background: var(--thumb-bg); box-shadow: var(--thumb-glow); }
+:is([data-design='aurora'], [data-design='livinglab']) .list-block { border-top: 1px solid #ffffff3b; padding: .45rem .65rem .65rem; }
+:is([data-design='aurora'], [data-design='livinglab']) .playlist { gap: .28rem; }
+:is([data-design='aurora'], [data-design='livinglab']) .playlist button { border: 1px solid var(--track-border); border-radius: 12px; background: var(--track-bg); box-shadow: inset 0 1px #ffffff21; }
+:is([data-design='aurora'], [data-design='livinglab']) .playlist button[aria-current] { background: var(--track-active-bg); border-color: var(--track-active-border); box-shadow: var(--track-active-shadow); }
+:is([data-design='aurora'], [data-design='livinglab'])[data-playing='true'] .music-icon { animation: aurora-breathe 3s ease-in-out infinite alternate; }
+@keyframes aurora-breathe { to { box-shadow: 0 0 14px var(--breathe-glow); } }
+@media (prefers-reduced-motion: reduce) { :is([data-design='aurora'], [data-design='livinglab'])[data-playing='true'] .music-icon { animation: none; } }
 @media (min-width: 720px) {
-  .album-player[data-design='aurora'] .album-shell { grid-template-columns: minmax(0,1.15fr) minmax(260px,.85fr); align-items: start; gap: 1rem; }
-  [data-design='aurora'] .frame { height: clamp(300px, 35vw, 470px); }
-  [data-design='aurora'] .deck { padding: 1.2rem; gap: .45rem; }
-  [data-design='aurora'] .transport .play-button { width: 58px; height: 58px; }
+  .album-player:is([data-design='aurora'], [data-design='livinglab']) .album-shell { grid-template-columns: minmax(0,1.15fr) minmax(260px,.85fr); align-items: start; gap: 1rem; }
+  :is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .frame { height: clamp(300px, 35vw, 470px); }
+  :is([data-design='aurora'], [data-design='livinglab']) .deck { padding: 1.2rem; gap: .45rem; }
+  :is([data-design='aurora'], [data-design='livinglab']) .transport .play-button { width: 58px; height: 58px; }
 }
 @media (max-width: 600px) and (min-height: 600px) and (orientation: portrait) {
-  .viewer-page [data-design='aurora'] .frame { height: clamp(210px, 38dvh, 340px); }
-  .viewer-page [data-design='aurora'] .album-shell { gap: .35rem; }
-  .viewer-page [data-design='aurora'] .deck { padding: .35rem .7rem; }
-  .viewer-page [data-design='aurora'] .transport .play-button { width: 36px; height: 36px; min-height: 36px; }
-  .viewer-page [data-design='aurora'] .playlist { align-content: start; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .frame { height: clamp(210px, 38dvh, 340px); }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-shell { gap: .35rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .deck { padding: .35rem .7rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .transport .play-button { width: 36px; height: 36px; min-height: 36px; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .playlist { align-content: start; }
 }
 @media (min-width: 720px) {
-  .viewer-page [data-design='aurora'] .frame { height: clamp(340px, 40vh, 560px); }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .frame { height: clamp(340px, 40vh, 560px); }
+}
+
+/* Living Lab Twilight — Dreamy Vinyl Glass (Ref 1) blending Startup Orange (Ref 2) & AI Business Royal Blue (Ref 3) */
+body.viewer-page:has([data-design='livinglab']) {
+  background: #05285C;
+}
+body.viewer-page:has([data-design='livinglab']) .privacy-footer {
+  color: rgba(232, 240, 255, .82);
+}
+.album-player[data-design='livinglab'] {
+  --player-ink: #FFFFFF;
+  --player-muted: rgba(242, 246, 255, .8);
+  --player-accent: #FFE566;
+  --player-edge: rgba(255, 255, 255, .26);
+  --player-control: rgba(255, 255, 255, .18);
+  color-scheme: dark;
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .17), rgba(18, 38, 82, .34));
+  --glass-shadow: 0 22px 50px rgba(4, 18, 52, .38), inset 0 1px 0 rgba(255, 255, 255, .36);
+  --heading-shadow: 0 4px 20px rgba(10, 22, 58, .36);
+  --brand-ink: rgba(255, 248, 224, .92);
+  --frame-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 10px 26px rgba(6, 20, 56, .28);
+  --title-glow: 0 2px 16px rgba(10, 24, 62, .34);
+  --icon-bg: #11151E;
+  --play-ink: #0B3A7A;
+  --play-bg: linear-gradient(155deg, #FFFFFF, #EDF4FF);
+  --play-shadow: 0 8px 24px rgba(6, 24, 66, .38), 0 0 0 4px rgba(255, 255, 255, .16);
+  --seek-fill: #FFE878;
+  --seek-track: rgba(255, 255, 255, .28);
+  --thumb-bg: #FFFFFF;
+  --thumb-glow: 0 0 10px rgba(255, 236, 140, .92);
+  --track-border: rgba(255, 255, 255, .1);
+  --track-bg: rgba(255, 255, 255, .05);
+  --track-active-bg: linear-gradient(90deg, rgba(255, 174, 66, .34), rgba(104, 184, 255, .26));
+  --track-active-border: rgba(255, 255, 255, .44);
+  --track-active-shadow: 0 4px 18px rgba(6, 20, 56, .24), inset 0 1px 0 rgba(255, 255, 255, .34);
+  --breathe-glow: rgba(255, 224, 120, .62);
+  background:
+    /* Subtle dark top/bottom scrim for crisp text legibility */
+    linear-gradient(180deg, rgba(8, 20, 54, .22) 0%, transparent 28%, transparent 72%, rgba(4, 20, 56, .34) 100%),
+    /* Cool twilight royal blue & electric lime aura on the left (contrasts orange REMEMBER chip) */
+    radial-gradient(ellipse 56% 56% at 12% 18%, rgba(56, 182, 255, .34) 0%, rgba(0, 84, 166, .62) 52%, transparent 80%),
+    radial-gradient(circle 280px at 16% 20%, rgba(212, 243, 0, .14), transparent 70%),
+    /* Soft dusk violet-rose twilight mist along the diagonal seam (top-center → bottom-left) */
+    radial-gradient(ellipse 40% 60% at 38% 54%, rgba(104, 92, 168, .26) 0%, rgba(214, 120, 134, .3) 48%, transparent 76%),
+    /* Warm golden-hour sunset glow on the right & lower half (contrasts blue WELCOME chip) */
+    radial-gradient(ellipse 50% 48% at 90% 20%, rgba(255, 236, 118, .54) 0%, rgba(247, 148, 29, .6) 42%, transparent 76%),
+    radial-gradient(ellipse 70% 58% at 66% 86%, rgba(247, 148, 29, .5) 0%, rgba(226, 116, 86, .3) 46%, transparent 78%),
+    /* Delicate atmospheric SVG: atom & skyline (left blue), horizon line, paper-plane & sun shimmer (right orange) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='520' x2='1440' y2='520' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2368C8FF' stop-opacity='.24'/%3E%3Cstop offset='.52' stop-color='%23FFD1A6' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23FFF099' stop-opacity='.44'/%3E%3C/linearGradient%3E%3ClinearGradient id='sea' x1='0' y1='520' x2='1440' y2='900' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23002254' stop-opacity='.46'/%3E%3Cstop offset='.48' stop-color='%23003373' stop-opacity='.32'/%3E%3Cstop offset='1' stop-color='%234A2C40' stop-opacity='.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='520' width='1440' height='380' fill='url(%23sea)'/%3E%3Crect x='0' y='518' width='1440' height='2.5' fill='url(%23h)'/%3E%3Cellipse cx='1020' cy='520' rx='260' ry='18' fill='%23FFE88A' opacity='.22'/%3E%3Cellipse cx='1020' cy='558' rx='180' ry='8' fill='%23FFE288' opacity='.15'/%3E%3Cellipse cx='1020' cy='592' rx='120' ry='5' fill='%23FFD58A' opacity='.1'/%3E%3Cg opacity='.24' fill='%2300285C'%3E%3Crect x='20' y='454' width='58' height='66' rx='1.5'/%3E%3Crect x='84' y='432' width='42' height='88' rx='1.5'/%3E%3Crect x='132' y='404' width='48' height='116' rx='1.5'/%3E%3Crect x='186' y='376' width='56' height='144' rx='1.5'/%3E%3Crect x='249' y='412' width='46' height='108' rx='1.5'/%3E%3Crect x='301' y='446' width='34' height='74' rx='1.5'/%3E%3C/g%3E%3Cg opacity='.18' stroke='%237FD0FF' stroke-width='1.8'%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(-26 215 158)'/%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(34 215 158)'/%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(90 215 158)'/%3E%3C/g%3E%3Ccircle cx='215' cy='158' r='4.5' fill='%23D4F300' opacity='.52'/%3E%3Ccircle cx='372' cy='124' r='2.5' fill='%23FFFFFF' opacity='.45'/%3E%3Ccircle cx='306' cy='96' r='1.8' fill='%23D4F300' opacity='.5'/%3E%3Ccircle cx='130' cy='112' r='2' fill='%23FFFFFF' opacity='.4'/%3E%3Cpath d='M1388 248 C 1318 288, 1262 232, 1292 196 C 1314 172, 1342 198, 1312 220 C 1274 246, 1208 204, 1162 164' stroke='%23FFF6D0' stroke-width='2' stroke-dasharray='5 6' opacity='.28' stroke-linecap='round'/%3E%3Cpath d='M1164 164 L1126 148 L1146 182 L1154 169 Z' fill='%23FFFFFF' opacity='.34'/%3E%3C/svg%3E") center / cover no-repeat,
+    /* Base smooth left-royal-blue to right-warm-orange horizon gradient */
+    linear-gradient(112deg, #00428D 0%, #1058AD 20%, #7C5C8E 40%, #DF7A44 60%, #F58F1A 100%);
+}
+[data-design='livinglab'] .album-shell { gap: .95rem; max-width: 1080px; }
+[data-design='livinglab'] .album-heading {
+  text-align: center;
+  padding: .2rem .4rem .35rem;
+  border-left: 0;
+  text-shadow: 0 3px 18px rgba(10, 22, 58, .32);
+}
+[data-design='livinglab'] .album-brand {
+  justify-content: center;
+  color: rgba(255, 250, 232, .94);
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+[data-design='livinglab'] .album-brand i {
+  border-color: #FFE866;
+  background: linear-gradient(135deg, #FFE866, #D4F300);
+  box-shadow: 0 0 12px rgba(255, 232, 102, .65);
+  border-radius: 50%;
+  transform: none;
+}
+[data-design='livinglab'] .event-meta {
+  justify-content: center;
+  color: rgba(255, 250, 240, .88);
+}
+[data-design='livinglab'] .event-meta .event {
+  color: #FFF4B8;
+  font-weight: 750;
+}
+[data-design='livinglab'] .event-meta :not(:empty) ~ :not(:empty)::before {
+  color: rgba(255, 240, 180, .85);
+}
+[data-design='livinglab'] .album-heading h1 {
+  color: #FFFFFF;
+  font-weight: 780;
+  letter-spacing: -.045em;
+  text-shadow: 0 4px 26px rgba(12, 24, 64, .34), 0 1px 2px rgba(0, 0, 0, .18);
+}
+[data-design='livinglab'] .album-heading .note {
+  color: rgba(255, 252, 246, .92);
+  font-weight: 450;
+}
+[data-design='livinglab'] .department-bridge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .68rem;
+}
+[data-design='livinglab'] .department-bridge[hidden] { display: none; }
+[data-design='livinglab'] .bridge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .34rem .78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .36);
+  font-size: .79rem;
+  line-height: 1.25;
+  color: #FFFFFF;
+  text-decoration: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(8, 22, 58, .22), inset 0 1px 0 rgba(255, 255, 255, .3);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+a.bridge-chip:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(8, 22, 58, .32); }
+a.bridge-chip:active { transform: translateY(0) scale(.98); }
+a.bridge-chip:focus-visible { outline: 2px solid #FFE866; outline-offset: 2px; }
+[data-design='livinglab'] .bridge-arrow { font-size: .74rem; font-weight: 800; opacity: .9; transition: transform .16s ease; }
+a.bridge-chip:hover .bridge-arrow { transform: translate(1px, -1px); }
+[data-design='livinglab'] .bridge-chip.remember {
+  background: linear-gradient(135deg, rgba(247, 148, 29, .86), rgba(226, 108, 12, .82));
+  border-color: rgba(255, 232, 178, .55);
+}
+[data-design='livinglab'] .bridge-chip.remember .bridge-kicker {
+  color: #FFF4A8;
+}
+[data-design='livinglab'] .bridge-chip.welcome {
+  background: linear-gradient(135deg, rgba(0, 96, 196, .88), rgba(0, 66, 148, .86));
+  border-color: rgba(186, 224, 255, .52);
+}
+[data-design='livinglab'] .bridge-chip.welcome .bridge-kicker {
+  color: #D9F710;
+}
+[data-design='livinglab'] .bridge-kicker {
+  font-size: .64rem;
+  font-weight: 850;
+  letter-spacing: .09em;
+}
+[data-design='livinglab'] .bridge-name { font-weight: 700; }
+
+/* Frosted twilight glass cards matching Ref 1 (left cool-blue glass, right warm-dusk glass) */
+[data-design='livinglab'] .gallery:not(.is-fullscreen) {
+  border: 1px solid rgba(214, 234, 255, .34);
+  border-radius: 22px;
+  padding: .55rem .55rem 0;
+  background: linear-gradient(145deg, rgba(164, 206, 255, .18), rgba(10, 32, 74, .36));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 22px 50px rgba(4, 18, 52, .36), inset 0 1px 0 rgba(255, 255, 255, .34);
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .frame {
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26);
+  background: linear-gradient(135deg, rgba(0, 74, 156, .38), rgba(76, 62, 118, .32) 52%, rgba(247, 156, 56, .24));
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .frame .placeholder {
+  color: rgba(255, 250, 244, .88);
+  font-weight: 550;
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .photo-controls {
+  padding: .35rem .35rem .42rem;
+  background: transparent;
+  color: #FFFFFF;
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .photo-controls button {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .photo-controls button:not(:disabled):hover {
+  background: rgba(255, 255, 255, .18);
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .photo-count {
+  color: rgba(255, 248, 236, .88);
+  font-weight: 650;
+}
+[data-design='livinglab'] .gallery:not(.is-fullscreen) .photo-status {
+  color: #FFE7B8;
+}
+
+/* Music player card: frosted twilight glass + Ref 1 vinyl LP disc + clean floating transport */
+[data-design='livinglab'] .music-card {
+  border: 1px solid rgba(255, 236, 204, .34);
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 214, 156, .18), rgba(46, 26, 58, .44));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 22px 50px rgba(18, 16, 46, .36), inset 0 1px 0 rgba(255, 255, 255, .34);
+  overflow: hidden;
+}
+[data-design='livinglab'] .deck {
+  position: relative;
+  gap: .55rem;
+}
+/* Glossy Vinyl LP Disc echoing Ref 1's iconic record motif */
+[data-design='livinglab'] .music-icon {
+  position: relative;
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 168, .55);
+  background:
+    conic-gradient(from 30deg, rgba(255, 255, 255, .24) 0deg, transparent 42deg, transparent 150deg, rgba(255, 255, 255, .2) 195deg, transparent 240deg, rgba(255, 255, 255, .24) 360deg),
+    repeating-radial-gradient(circle at center, #141720 0 2px, #262B38 2px 3.5px, #12151E 3.5px 5px);
+  box-shadow: 0 6px 16px rgba(4, 12, 32, .48);
+  color: transparent;
+}
+[data-design='livinglab'] .music-icon i { display: none; }
+[data-design='livinglab'] .music-icon::before {
+  content: '';
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0066CC 0%, #DF7A66 52%, #FFA93A 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
+}
+[data-design='livinglab'] .music-icon::after {
+  content: '';
+  position: absolute;
+  inset: 44%;
+  border-radius: 50%;
+  background: #141720;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .45);
+}
+[data-design='livinglab'][data-playing='true'] .music-icon {
+  animation: livinglab-vinyl-spin 11s linear infinite;
+}
+@keyframes livinglab-vinyl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-design='livinglab'][data-playing='true'] .music-icon { animation: none; }
+}
+[data-design='livinglab'] .track-label {
+  font-size: .7rem;
+  font-weight: 720;
+  letter-spacing: .08em;
+  color: #FFE888;
+}
+[data-design='livinglab'] .current-track h2 {
+  font-size: 1.06rem;
+  font-weight: 740;
+  letter-spacing: -.015em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 10px rgba(6, 18, 48, .35);
+}
+[data-design='livinglab'] .shuffle {
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .12);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .86);
+  font-size: .74rem;
+}
+[data-design='livinglab'] .shuffle.repeat {
+  width: 44px;
+  min-width: 44px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .24);
+  color: rgba(255, 255, 255, .92);
+}
+[data-design='livinglab'] .repeat-orbit {
+  stroke: rgba(255, 255, 255, .62);
+}
+[data-design='livinglab'] .repeat-text { font-size: .69rem; font-weight: 760; }
+[data-design='livinglab'] .shuffle.repeat[aria-pressed='true'] {
+  background: rgba(255, 232, 102, .22);
+  border-color: rgba(255, 232, 102, .75);
+  color: #FFF4A8;
+}
+[data-design='livinglab'] .shuffle.repeat[aria-pressed='true'] .repeat-orbit {
+  stroke: #FFE866;
+}
+[data-design='livinglab'] .mode-switch {
+  padding: 2px;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 999px;
+}
+[data-design='livinglab'] .mode-option { border-radius: 999px; color: rgba(255, 255, 255, .74); }
+[data-design='livinglab'] .mode-divider { background: rgba(255, 255, 255, .22); }
+[data-design='livinglab'] .mode-switch[data-mode='sequential'] .mode-option[data-mode='sequential'],
+[data-design='livinglab'] .mode-switch[data-mode='shuffle'] .mode-option[data-mode='shuffle'] {
+  color: #09326E;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(6, 20, 56, .24);
+}
+[data-design='livinglab'] .seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #FFE566 var(--progress, 0%), rgba(255, 255, 255, .28) var(--progress, 0%));
+}
+[data-design='livinglab'] .seek::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: 0 0 10px rgba(255, 236, 130, .95);
+}
+[data-design='livinglab'] .seek::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .28); }
+[data-design='livinglab'] .seek::-moz-range-progress { height: 4px; border-radius: 999px; background: #FFE566; }
+[data-design='livinglab'] .seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: 0 0 10px rgba(255, 236, 130, .95);
+}
+[data-design='livinglab'] .time { color: rgba(242, 246, 255, .82); font-weight: 550; }
+[data-design='livinglab'] .player-error {
+  color: #FFE7B8;
+  font-size: .82rem;
+  font-weight: 550;
+}
+[data-design='livinglab'] .transport { gap: .9rem; margin-top: .15rem; }
+[data-design='livinglab'] .transport button:not(.play-button) {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: none;
+}
+[data-design='livinglab'] .transport button:not(.play-button):not(:disabled):hover {
+  background: rgba(255, 255, 255, .22);
+}
+/* Crisp white circular play/pause button directly echoing Ref 1 */
+[data-design='livinglab'] .transport .play-button {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .95);
+  color: #0B3A7A;
+  background: linear-gradient(155deg, #FFFFFF, #EAF3FF);
+  box-shadow: 0 10px 24px rgba(6, 24, 66, .38), 0 0 0 4px rgba(255, 255, 255, .16);
+}
+[data-design='livinglab'] .transport .play-button:not(:disabled):hover {
+  background: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(6, 24, 66, .44), 0 0 0 5px rgba(255, 234, 130, .34);
+}
+[data-design='livinglab'] .list-block {
+  background: rgba(8, 24, 60, .2);
+  border-top: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 0 0 22px 22px;
+}
+[data-design='livinglab'] .list-block h3 { color: rgba(255, 250, 240, .86); font-weight: 700; }
+[data-design='livinglab'] .playlist { gap: .24rem; }
+[data-design='livinglab'] .playlist button {
+  padding: .48rem .72rem;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid transparent;
+  box-shadow: none;
+  font-weight: 550;
+  transition: background .16s ease, border-color .16s ease;
+}
+[data-design='livinglab'] .playlist button:not([aria-current]):hover {
+  background: rgba(255, 255, 255, .14);
+}
+[data-design='livinglab'] .playlist button[aria-current] {
+  background: linear-gradient(90deg, rgba(0, 108, 214, .42), rgba(255, 174, 66, .34));
+  color: #FFFFFF;
+  font-weight: 720;
+  border: 1px solid rgba(255, 255, 255, .44);
+  box-shadow: 0 4px 18px rgba(18, 16, 46, .24), inset 0 1px 0 rgba(255, 255, 255, .34);
+}
+[data-design='livinglab'] .track-number {
+  color: #FFE888;
+  font-weight: 750;
+}
+[data-design='livinglab'] .playlist button[aria-current] .track-number {
+  color: #D9F710;
+}
+@media (min-width: 720px) {
+  [data-design='livinglab'] .music-icon { flex-basis: 3.1rem; width: 3.1rem; height: 3.1rem; }
+  [data-design='livinglab'] .transport .play-button { width: 58px; height: 58px; }
+}
+@media (max-width: 600px) and (min-height: 600px) and (orientation: portrait) {
+  .viewer-page [data-design='livinglab'] .gallery:not(.is-fullscreen) { padding: .35rem .35rem 0; }
+  .viewer-page [data-design='livinglab'] .music-icon { flex-basis: 2.15rem; width: 2.15rem; height: 2.15rem; }
+  .viewer-page [data-design='livinglab'] .transport .play-button { width: 42px; height: 42px; min-height: 42px; }
+  .viewer-page [data-design='livinglab'] .transport button:not(.play-button) { width: 34px; height: 34px; min-height: 34px; }
+  .viewer-page [data-design='livinglab'] .bridge-chip { padding: .18rem .46rem; }
 }

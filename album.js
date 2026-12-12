@@ -1,6 +1,12 @@
 import { music } from './config.js';
 
-export const designs = { future: 'Future Archive', cinematic: 'Cinematic Memory', hifi: 'Digital Hi-Fi', aurora: '오로라 글래스 (Aurora Glass)' };
+export const designs = {
+  future: 'Future Archive',
+  cinematic: 'Cinematic Memory',
+  hifi: 'Digital Hi-Fi',
+  aurora: '오로라 글래스 (Aurora Glass)',
+  livinglab: '창경&AI융합',
+};
 export const effects = {
   crossfade: '크로스페이드', 'soft-fade': '소프트 페이드',
   'slide-left': '왼쪽으로 슬라이드', 'slide-right': '오른쪽으로 슬라이드',
@@ -8,7 +14,7 @@ export const effects = {
   'zoom-in': '줌 인', 'zoom-out': '줌 아웃', kenburns: 'Ken Burns',
   layers: '입체 레이어', random: '랜덤 전환', none: '효과 없음',
 };
-export const playbackModes = { sequential: '순차 재생', shuffle: '랜덤 재생' };
+export const playbackModes = { sequential: '순서', shuffle: '랜덤' };
 const legacyThemes = { forest: 'cinematic', sunset: 'cinematic', navy: 'future' };
 const legacyEffects = { fade: 'soft-fade', slide: 'slide-left' };
 export const validId = id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id);
@@ -28,8 +34,8 @@ export function emptyAlbum() {
 
 export function sampleAlbum() {
   return {
-    ...emptyAlbum(), revision: 'sample-v1', title: '함께한 순간들', event: '제4회 리빙랩 데이',
-    department: 'AI융합비즈니스학과', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.',
+    ...emptyAlbum(), revision: 'sample-v1', design: 'livinglab', title: '함께한 순간들', event: '제4회 리빙랩 데이',
+    department: '창업경영금융학과', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.',
     tracks: music.map(track => track.id),
     photos: Object.keys(samplePhotos).map(id => ({ id, name: `샘플 사진 ${id}`, sample: true })),
   };
