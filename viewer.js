@@ -4,6 +4,7 @@ import { drive } from './drive.js';
 import { designs, playerAlbum, validId } from './album.js';
 import { mountPlayer } from './player.js';
 import { photoCache } from './photo-cache.js';
+import { coordinateAlbumTabs } from './tab-control.js?v=tab1';
 
 const demo = isLocalPreview;
 const storage = demo ? local : drive;
@@ -16,6 +17,7 @@ try {
   if (!demo && config.mode !== 'drive') throw new Error('공개 감상 앨범이 설정되지 않았습니다.');
   if (!id) throw new Error('행사 운영자가 공유한 감상 주소를 열어 주세요.');
   if (!validId(id) || (resourceKey && !validId(resourceKey))) throw new Error('유효한 감상 주소를 열어 주세요.');
+  coordinateAlbumTabs(id);
   const identity = { id, resourceKey };
   const { album } = await storage.open(identity, true);
   const design = params.get('design');
