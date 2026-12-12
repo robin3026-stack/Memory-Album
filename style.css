@@ -95,7 +95,7 @@ dialog::backdrop { background: #132620b0; }
   .site-bar { padding-inline: .8rem; min-height: 57px; }
 }
 body::after {
-  content: 'RaForever';
+  content: '라포에버(RaForever)';
   position: fixed;
   right: max(.75rem, env(safe-area-inset-right));
   bottom: max(.48rem, env(safe-area-inset-bottom));
@@ -104,7 +104,7 @@ body::after {
   user-select: none;
   font-size: .68rem;
   font-weight: 600;
-  letter-spacing: .12em;
+  letter-spacing: .04em;
   color: rgba(32, 46, 42, .32);
 }
 body.viewer-page::after {
