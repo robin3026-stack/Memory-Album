@@ -310,7 +310,7 @@
 }
 
 /* Keep the album controls in view on portrait phones; only the track list scrolls. */
-@media (max-width: 600px) and (min-height: 600px) and (orientation: portrait) {
+@media (max-width: 600px) and (min-height: 620px) and (orientation: portrait) {
   body.viewer-page {
     display: flex;
     flex-direction: column;
@@ -320,8 +320,8 @@
   }
   .viewer-page .viewer { flex: 1 1 auto; height: 0; min-height: 0; }
   .viewer-page #album { height: 100%; min-height: 0; }
-  .viewer-page .album-player { height: 100%; min-height: 0; overflow: hidden; padding: clamp(.5rem, 2dvh, .85rem); }
-  .viewer-page .album-shell { height: 100%; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); gap: clamp(.35rem, 1.25dvh, .65rem); }
+  .viewer-page .album-player { height: 100%; min-height: 0; overflow: hidden; padding: clamp(.42rem, 1.4dvh, .75rem); }
+  .viewer-page .album-shell { height: 100%; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); gap: clamp(.25rem, .95dvh, .55rem); }
   .viewer-page .music-card { display: grid; min-height: 0; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
   .viewer-page .list-block { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
   .viewer-page .list-block h3 { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
@@ -412,11 +412,13 @@
   :is([data-design='aurora'], [data-design='livinglab']) .deck { padding: 1.2rem; gap: .45rem; }
   :is([data-design='aurora'], [data-design='livinglab']) .transport .play-button { width: 58px; height: 58px; }
 }
-@media (max-width: 600px) and (min-height: 600px) and (orientation: portrait) {
-  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .frame { height: clamp(210px, 38dvh, 340px); }
-  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-shell { gap: .35rem; }
-  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .deck { padding: .35rem .7rem; }
-  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .transport .play-button { width: 36px; height: 36px; min-height: 36px; }
+@media (max-width: 600px) and (min-height: 620px) and (orientation: portrait) {
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .frame { height: clamp(155px, 28dvh, 280px); }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .gallery:not(.is-fullscreen) .photo-controls { min-height: 34px; padding: .16rem .3rem .22rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .album-shell { gap: clamp(.25rem, .85dvh, .45rem); }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .deck { padding: .3rem .65rem .25rem; gap: .28rem; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .seek { height: 16px; }
+  .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .transport .play-button { width: 38px; height: 38px; min-height: 38px; }
   .viewer-page :is([data-design='aurora'], [data-design='livinglab']) .playlist { align-content: start; }
 }
 @media (min-width: 720px) {
@@ -807,10 +809,10 @@ a.bridge-chip:hover .bridge-arrow { transform: translate(1px, -1px); }
   [data-design='livinglab'] .music-icon { flex-basis: 3.1rem; width: 3.1rem; height: 3.1rem; }
   [data-design='livinglab'] .transport .play-button { width: 58px; height: 58px; }
 }
-@media (max-width: 600px) and (min-height: 600px) and (orientation: portrait) {
-  .viewer-page [data-design='livinglab'] .gallery:not(.is-fullscreen) { padding: .35rem .35rem 0; }
-  .viewer-page [data-design='livinglab'] .music-icon { flex-basis: 2.15rem; width: 2.15rem; height: 2.15rem; }
-  .viewer-page [data-design='livinglab'] .transport .play-button { width: 42px; height: 42px; min-height: 42px; }
+@media (max-width: 600px) and (min-height: 620px) and (orientation: portrait) {
+  .viewer-page [data-design='livinglab'] .gallery:not(.is-fullscreen) { padding: .32rem .32rem 0; }
+  .viewer-page [data-design='livinglab'] .music-icon { flex-basis: 2.05rem; width: 2.05rem; height: 2.05rem; }
+  .viewer-page [data-design='livinglab'] .transport .play-button { width: 40px; height: 40px; min-height: 40px; }
   .viewer-page [data-design='livinglab'] .transport button:not(.play-button) { width: 34px; height: 34px; min-height: 34px; }
-  .viewer-page [data-design='livinglab'] .bridge-chip { padding: .18rem .46rem; }
+  .viewer-page [data-design='livinglab'] .bridge-chip { padding: .16rem .44rem; }
 }
