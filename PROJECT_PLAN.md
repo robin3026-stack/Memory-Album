@@ -1,5 +1,11 @@
 # Memory-Album 개발 및 운영 기록
 
+## 진안 치유음로 브랜드 · 백열전구 점등 · 스크롤 체이닝 · 다크모드 배경 보호 · 2026년 12월 14일
+
+- `player.js`, `album.js`, `player.css`에 `진안 치유음로(音路)` 브랜드 문구, 재생 시 켜지는 밝은 주황 백열전구 효과(`data-playing='true'`), 샘플 앨범 기본 정보(`음악을 따라 걷는 마음 치유의 길`, `제5회 리빙랩데이`, `제4회 졸업식`)와 굵은 `.department` 표시를 반영했다.
+- `player.css`의 모바일 플레이리스트 `overscroll-behavior: auto`로 리스트 끝에서 바깥 페이지로 자연스럽게 이어지는 스크롤 체이닝을 적용하고, `style.css`의 `라포에버(RaForever)` 워터마크를 페이지 바닥(`position: absolute`)으로 옮겨 스크롤 중 카드 겹침을 없앴다.
+- `index.html`, `style.css`, `player.css`, `assets/livinglab-twilight.png`, `prepare-pages.mjs`, `serve.mjs`에 `color-scheme: only light`와 래스터 트와일라잇 배경 PNG를 적용해 모바일 다크 모드에서도 배경 색감이 유지되도록 보강했고, `config.js`에서 사설 IP 로컬 미리보기를 허용했다.
+
 ## 감상 페이지 중복 탭 방지 추가 · 2026년 12월 12일
 
 - `tab-control.js`를 추가하고 `viewer.js`에 연결해 같은 감상 주소(`album`)가 이미 열려 있을 때 중복 탭과 오디오 겹침을 줄이도록 보강했다(0·350·900ms 탐색, 새 탭 닫기 실패 시 기존 탭에 `supersede` 신호로 오디오 정지 및 종료 시도).

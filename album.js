@@ -34,8 +34,8 @@ export function emptyAlbum() {
 
 export function sampleAlbum() {
   return {
-    ...emptyAlbum(), revision: 'sample-v1', design: 'livinglab', title: '함께한 순간들', event: '제4회 리빙랩 데이',
-    department: '창업경영금융학과', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.',
+    ...emptyAlbum(), revision: 'sample-v1', design: 'livinglab', title: '음악을 따라 걷는 마음 치유의 길', event: '제5회 리빙랩데이',
+    department: '제4회 졸업식', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.',
     tracks: music.map(track => track.id),
     photos: Object.keys(samplePhotos).map(id => ({ id, name: `샘플 사진 ${id}`, sample: true })),
   };

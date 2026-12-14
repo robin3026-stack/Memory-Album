@@ -10,7 +10,8 @@ export const config = {
   ...deployment,
 };
 
-export const isLocalPreview = config.mode === 'local' && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+export const isLocalPreview = config.mode === 'local' && (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
+  || /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname));
 
 // 배포할 수 있는 음원만 등록한다. 앨범은 파일 주소 대신 이 목록의 ID를 저장한다.
 const sampleMusic = [

@@ -4,14 +4,14 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 
 const types = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8',
-  css: 'text/css; charset=utf-8', jpg: 'image/jpeg', webp: 'image/webp',
+  css: 'text/css; charset=utf-8', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
   wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
 const port = Number(process.argv[2] ?? 8765);
 createServer(async (request, response) => {
   try {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const name = path === '/' ? 'index.html' : path.slice(1);
-    if (!/^(?:[\w-]+\.(html|js|css)|assets\/[\p{L}\p{N}_ .()-]+\.(jpg|webp|wav|mp3|m4a))$/iu.test(name)) {
+    if (!/^(?:[\w-]+\.(html|js|css)|assets\/[\p{L}\p{N}_ .()-]+\.(jpg|png|webp|wav|mp3|m4a))$/iu.test(name)) {
       return response.writeHead(404).end();
     }
     if (!['GET', 'HEAD'].includes(request.method)) return response.writeHead(405).end();

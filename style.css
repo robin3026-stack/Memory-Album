@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --paper: #f6f5ef;
   --white: #fffefb;
   --ink: #202e2a;
@@ -13,7 +13,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
+body { margin: 0; position: relative; min-height: 100svh; }
 p { line-height: 1.6; }
 a { color: inherit; }
 h1, h2, p, figure, ol, ul { margin: 0; }
@@ -96,7 +96,7 @@ dialog::backdrop { background: #132620b0; }
 }
 body::after {
   content: '라포에버(RaForever)';
-  position: fixed;
+  position: absolute;
   right: max(.75rem, env(safe-area-inset-right));
   bottom: max(.48rem, env(safe-area-inset-bottom));
   z-index: 40;

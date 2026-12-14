@@ -11,7 +11,7 @@
   position: relative;
   isolation: isolate;
   color: var(--player-ink);
-  color-scheme: dark;
+  color-scheme: only light;
   padding: clamp(1rem, 4vw, 3rem);
   background: #101622;
   min-width: 0;
@@ -319,7 +319,7 @@
   .viewer-page .playlist {
     max-height: clamp(185px, 32dvh, 265px);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     padding: .1rem .12rem .45rem 0;
@@ -435,7 +435,7 @@ body.viewer-page:has([data-design='livinglab']) .privacy-footer {
   --player-accent: #FFE566;
   --player-edge: rgba(255, 255, 255, .26);
   --player-control: rgba(255, 255, 255, .18);
-  color-scheme: dark;
+  color-scheme: only light;
   --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .17), rgba(18, 38, 82, .34));
   --glass-shadow: 0 22px 50px rgba(4, 18, 52, .38), inset 0 1px 0 rgba(255, 255, 255, .36);
   --heading-shadow: 0 4px 20px rgba(10, 22, 58, .36);
@@ -457,20 +457,8 @@ body.viewer-page:has([data-design='livinglab']) .privacy-footer {
   --track-active-shadow: 0 4px 18px rgba(6, 20, 56, .24), inset 0 1px 0 rgba(255, 255, 255, .34);
   --breathe-glow: rgba(255, 224, 120, .62);
   background:
-    /* Subtle dark top/bottom scrim for crisp text legibility */
-    linear-gradient(180deg, rgba(8, 20, 54, .2) 0%, transparent 28%, transparent 72%, rgba(4, 20, 56, .32) 100%),
-    /* Cool twilight royal blue & electric lime aura on the left (5:5 balance) */
-    radial-gradient(ellipse 64% 62% at 14% 24%, rgba(56, 182, 255, .36) 0%, rgba(0, 84, 166, .66) 54%, transparent 82%),
-    radial-gradient(circle 280px at 16% 20%, rgba(212, 243, 0, .14), transparent 70%),
-    /* Soft dusk violet-rose twilight mist along the 50% diagonal seam */
-    radial-gradient(ellipse 42% 58% at 50% 52%, rgba(104, 92, 168, .26) 0%, rgba(214, 120, 134, .28) 48%, transparent 76%),
-    /* Warm golden-hour sunset glow on the right & lower-right (5:5 balance) */
-    radial-gradient(ellipse 48% 46% at 90% 26%, rgba(255, 232, 114, .48) 0%, rgba(247, 148, 29, .54) 42%, transparent 76%),
-    radial-gradient(ellipse 64% 52% at 78% 86%, rgba(247, 148, 29, .5) 0%, rgba(226, 116, 86, .28) 46%, transparent 78%),
-    /* Delicate atmospheric SVG: atom & skyline (left blue), horizon line, paper-plane & sun shimmer (right orange) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='520' x2='1440' y2='520' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2368C8FF' stop-opacity='.24'/%3E%3Cstop offset='.52' stop-color='%23FFD1A6' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23FFF099' stop-opacity='.44'/%3E%3C/linearGradient%3E%3ClinearGradient id='sea' x1='0' y1='520' x2='1440' y2='900' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23002254' stop-opacity='.46'/%3E%3Cstop offset='.48' stop-color='%23003373' stop-opacity='.32'/%3E%3Cstop offset='1' stop-color='%234A2C40' stop-opacity='.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='520' width='1440' height='380' fill='url(%23sea)'/%3E%3Crect x='0' y='518' width='1440' height='2.5' fill='url(%23h)'/%3E%3Cellipse cx='1020' cy='520' rx='260' ry='18' fill='%23FFE88A' opacity='.22'/%3E%3Cellipse cx='1020' cy='558' rx='180' ry='8' fill='%23FFE288' opacity='.15'/%3E%3Cellipse cx='1020' cy='592' rx='120' ry='5' fill='%23FFD58A' opacity='.1'/%3E%3Cg opacity='.24' fill='%2300285C'%3E%3Crect x='20' y='454' width='58' height='66' rx='1.5'/%3E%3Crect x='84' y='432' width='42' height='88' rx='1.5'/%3E%3Crect x='132' y='404' width='48' height='116' rx='1.5'/%3E%3Crect x='186' y='376' width='56' height='144' rx='1.5'/%3E%3Crect x='249' y='412' width='46' height='108' rx='1.5'/%3E%3Crect x='301' y='446' width='34' height='74' rx='1.5'/%3E%3C/g%3E%3Cg opacity='.18' stroke='%237FD0FF' stroke-width='1.8'%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(-26 215 158)'/%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(34 215 158)'/%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(90 215 158)'/%3E%3C/g%3E%3Ccircle cx='215' cy='158' r='4.5' fill='%23D4F300' opacity='.52'/%3E%3Ccircle cx='372' cy='124' r='2.5' fill='%23FFFFFF' opacity='.45'/%3E%3Ccircle cx='306' cy='96' r='1.8' fill='%23D4F300' opacity='.5'/%3E%3Ccircle cx='130' cy='112' r='2' fill='%23FFFFFF' opacity='.4'/%3E%3Cpath d='M1388 248 C 1318 288, 1262 232, 1292 196 C 1314 172, 1342 198, 1312 220 C 1274 246, 1208 204, 1162 164' stroke='%23FFF6D0' stroke-width='2' stroke-dasharray='5 6' opacity='.28' stroke-linecap='round'/%3E%3Cpath d='M1164 164 L1126 148 L1146 182 L1154 169 Z' fill='%23FFFFFF' opacity='.34'/%3E%3C/svg%3E") center / cover no-repeat,
-    /* Base smooth 5:5 left-royal-blue to right-warm-orange horizon gradient */
-    linear-gradient(124deg, #00428D 0%, #0E56AB 32%, #745A8E 50%, #DF7A44 68%, #F58F1A 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='520' x2='1440' y2='520' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2368C8FF' stop-opacity='.24'/%3E%3Cstop offset='.52' stop-color='%23FFD1A6' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23FFF099' stop-opacity='.44'/%3E%3C/linearGradient%3E%3ClinearGradient id='sea' x1='0' y1='520' x2='1440' y2='900' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23002254' stop-opacity='.34'/%3E%3Cstop offset='.48' stop-color='%23003373' stop-opacity='.24'/%3E%3Cstop offset='1' stop-color='%234A2C40' stop-opacity='.14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='520' width='1440' height='380' fill='url(%23sea)'/%3E%3Crect x='0' y='518' width='1440' height='2.5' fill='url(%23h)'/%3E%3Cellipse cx='1020' cy='520' rx='260' ry='18' fill='%23FFE88A' opacity='.22'/%3E%3Cellipse cx='1020' cy='558' rx='180' ry='8' fill='%23FFE288' opacity='.15'/%3E%3Cellipse cx='1020' cy='592' rx='120' ry='5' fill='%23FFD58A' opacity='.1'/%3E%3Cg opacity='.24' fill='%2300285C'%3E%3Crect x='20' y='454' width='58' height='66' rx='1.5'/%3E%3Crect x='84' y='432' width='42' height='88' rx='1.5'/%3E%3Crect x='132' y='404' width='48' height='116' rx='1.5'/%3E%3Crect x='186' y='376' width='56' height='144' rx='1.5'/%3E%3Crect x='249' y='412' width='46' height='108' rx='1.5'/%3E%3Crect x='301' y='446' width='34' height='74' rx='1.5'/%3E%3C/g%3E%3Cg opacity='.18' stroke='%237FD0FF' stroke-width='1.8'%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(-26 215 158)'/%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(34 215 158)'/%3E%3Cellipse cx='215' cy='158' rx='46' ry='16' transform='rotate(90 215 158)'/%3E%3C/g%3E%3Ccircle cx='215' cy='158' r='4.5' fill='%23D4F300' opacity='.52'/%3E%3Ccircle cx='372' cy='124' r='2.5' fill='%23FFFFFF' opacity='.45'/%3E%3Ccircle cx='306' cy='96' r='1.8' fill='%23D4F300' opacity='.5'/%3E%3Ccircle cx='130' cy='112' r='2' fill='%23FFFFFF' opacity='.4'/%3E%3Cpath d='M1388 248 C 1318 288, 1262 232, 1292 196 C 1314 172, 1342 198, 1312 220 C 1274 246, 1208 204, 1162 164' stroke='%23FFF6D0' stroke-width='2' stroke-dasharray='5 6' opacity='.28' stroke-linecap='round'/%3E%3Cpath d='M1164 164 L1126 148 L1146 182 L1154 169 Z' fill='%23FFFFFF' opacity='.34'/%3E%3C/svg%3E") center / cover no-repeat,
+    url('./assets/livinglab-twilight.png') center / cover no-repeat #0E56AB;
 }
 [data-design='livinglab'] .album-shell { gap: .95rem; max-width: 1080px; }
 [data-design='livinglab'] .album-heading {
@@ -486,11 +474,24 @@ body.viewer-page:has([data-design='livinglab']) .privacy-footer {
   letter-spacing: .16em;
 }
 [data-design='livinglab'] .album-brand i {
-  border-color: #FFE866;
-  background: linear-gradient(135deg, #FFE866, #D4F300);
-  box-shadow: 0 0 12px rgba(255, 232, 102, .65);
+  border-color: rgba(255, 214, 165, .36);
+  background: radial-gradient(circle at 36% 32%, rgba(255, 224, 185, .34), rgba(84, 62, 48, .58) 65%, rgba(44, 34, 30, .78));
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .25), 0 1px 3px rgba(0, 0, 0, .28);
   border-radius: 50%;
   transform: none;
+  transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+[data-design='livinglab'][data-playing='true'] .album-brand i {
+  border-color: #FFE4A3;
+  background: radial-gradient(circle at 42% 38%, #FFF9E2 0%, #FFD166 36%, #FF8C1A 74%, #E65C00 100%);
+  box-shadow: 0 0 8px #FFD166, 0 0 18px rgba(255, 140, 26, .88), 0 0 32px rgba(255, 120, 10, .48);
+  animation: livinglab-bulb-glow 2.4s ease-in-out infinite alternate;
+}
+@keyframes livinglab-bulb-glow {
+  to { box-shadow: 0 0 11px #FFE28A, 0 0 24px rgba(255, 148, 32, .95), 0 0 40px rgba(255, 125, 15, .6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-design='livinglab'][data-playing='true'] .album-brand i { animation: none; }
 }
 [data-design='livinglab'] .event-meta {
   justify-content: center;
@@ -498,6 +499,10 @@ body.viewer-page:has([data-design='livinglab']) .privacy-footer {
 }
 [data-design='livinglab'] .event-meta .event {
   color: #FFF4B8;
+  font-weight: 750;
+}
+[data-design='livinglab'] .event-meta .department {
+  color: #FFFFFF;
   font-weight: 750;
 }
 [data-design='livinglab'] .event-meta :not(:empty) ~ :not(:empty)::before {
@@ -544,14 +549,14 @@ a.bridge-chip:focus-visible { outline: 2px solid #FFE866; outline-offset: 2px; }
 [data-design='livinglab'] .bridge-arrow { font-size: .74rem; font-weight: 800; opacity: .9; transition: transform .16s ease; }
 a.bridge-chip:hover .bridge-arrow { transform: translate(1px, -1px); }
 [data-design='livinglab'] .bridge-chip.remember {
-  background: linear-gradient(135deg, rgba(247, 148, 29, .86), rgba(226, 108, 12, .82));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F7941D' stop-opacity='.88'/%3E%3Cstop offset='100%25' stop-color='%23E26C0C' stop-opacity='.84'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23r)'/%3E%3C/svg%3E") center / cover no-repeat;
   border-color: rgba(255, 232, 178, .55);
 }
 [data-design='livinglab'] .bridge-chip.remember .bridge-kicker {
   color: #FFF4A8;
 }
 [data-design='livinglab'] .bridge-chip.welcome {
-  background: linear-gradient(135deg, rgba(0, 96, 196, .88), rgba(0, 66, 148, .86));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230060C4' stop-opacity='.88'/%3E%3Cstop offset='100%25' stop-color='%23004294' stop-opacity='.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23w)'/%3E%3C/svg%3E") center / cover no-repeat;
   border-color: rgba(186, 224, 255, .52);
 }
 [data-design='livinglab'] .bridge-chip.welcome .bridge-kicker {
@@ -754,14 +759,14 @@ a.bridge-chip:hover .bridge-arrow { transform: translate(1px, -1px); }
 [data-design='livinglab'] .transport button:not(.play-button):not(:disabled):hover {
   background: rgba(255, 255, 255, .22);
 }
-/* Crisp white circular play/pause button directly echoing Ref 1 */
+/* Crisp white circular play/pause button using SVG fill so Samsung Dark Mode preserves contrast */
 [data-design='livinglab'] .transport .play-button {
   width: 54px;
   height: 54px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .95);
   color: #0B3A7A;
-  background: linear-gradient(155deg, #FFFFFF, #EAF3FF);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23EAF3FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23p)'/%3E%3C/svg%3E") center / cover no-repeat;
   box-shadow: 0 10px 24px rgba(6, 24, 66, .38), 0 0 0 4px rgba(255, 255, 255, .16);
 }
 [data-design='livinglab'] .transport .play-button:not(:disabled):hover {
