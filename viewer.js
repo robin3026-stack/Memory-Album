@@ -25,6 +25,8 @@ try {
   root.hidden = false;
   message.hidden = true;
   document.title = `${album.title || '행사 앨범'} · Memory Album`;
+  const footerNote = document.querySelector('#footer-note');
+  if (footerNote) footerNote.textContent = album.footerNote || '';
   const photos = demo ? null : photoCache(identity, album, drive);
   mountPlayer(root, playerAlbum(album, (photo, signal) => photos
     ? photos.load(photo, signal) : storage.photo(identity, photo, signal, true)), {

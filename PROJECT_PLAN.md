@@ -1,5 +1,11 @@
 # Memory-Album 개발 및 운영 기록
 
+## PlayList 크레딧 · 고정 하단 바 · Drive 자동 재시도 · 2026년 12월 14일
+
+- `admin.html`, `admin.js`, `album.js`, `player.js`, `player.css`에 관리자 입력 필드 `플레이리스트 옆 문구`(`playlistCredit`, 예: `COMPOSED BY JYB`)와 `PlayList | 문구 | 스크롤해서 더 보기` 구분선 레이아웃을 추가했다.
+- `index.html`, `viewer.js`, `style.css`, `album.js`, `admin.html`에 스크롤 중에도 항상 보이는 1줄 고정 하단 바(`개인정보처리방침 · 이용약관` | `footerNote` | `라포에버(RaForever)`)와 본문 하단 여백을 적용했다(사진 전체 화면 시 자동 숨김).
+- `drive.js`에 공개 읽기·GET 요청의 네트워크 오류 시 0.4초·1초 간격 최대 3회 자동 재시도 및 한글 안내 문구를 추가했다.
+
 ## 진안 치유음로 브랜드 · 백열전구 점등 · 스크롤 체이닝 · 다크모드 배경 보호 · 2026년 12월 14일
 
 - `player.js`, `album.js`, `player.css`에 `진안 치유음로(音路)` 브랜드 문구, 재생 시 켜지는 밝은 주황 백열전구 효과(`data-playing='true'`), 샘플 앨범 기본 정보(`음악을 따라 걷는 마음 치유의 길`, `제5회 리빙랩데이`, `제4회 졸업식`)와 굵은 `.department` 표시를 반영했다.

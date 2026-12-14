@@ -26,7 +26,7 @@ export const samplePhotos = {
 
 export function emptyAlbum() {
   return {
-    version: 1, revision: null, title: '', event: '', department: '', date: '', note: '',
+    version: 1, revision: null, title: '', event: '', department: '', date: '', note: '', playlistCredit: '', footerNote: '',
     theme: 'forest', design: 'cinematic', interval: 5, transitionMs: 600, effect: 'crossfade',
     playback: 'sequential', tracks: [], photos: [],
   };
@@ -35,7 +35,7 @@ export function emptyAlbum() {
 export function sampleAlbum() {
   return {
     ...emptyAlbum(), revision: 'sample-v1', design: 'livinglab', title: '음악을 따라 걷는 마음 치유의 길', event: '제5회 리빙랩데이',
-    department: '제4회 졸업식', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.',
+    department: '제4회 졸업식', note: '한자리에 모여 나눈 이야기와 음악을 담았습니다.', playlistCredit: 'COMPOSED BY JYB', footerNote: '전주대 리빙랩',
     tracks: music.map(track => track.id),
     photos: Object.keys(samplePhotos).map(id => ({ id, name: `샘플 사진 ${id}`, sample: true })),
   };
@@ -61,6 +61,7 @@ export function normalizeAlbum(input) {
     version: 1, revision: validId(input.revision) ? input.revision : null,
     title: string(input.title, 100), event: string(input.event, 100), department: string(input.department, 100),
     date: /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : '', note: string(input.note, 500),
+    playlistCredit: string(input.playlistCredit, 60), footerNote: string(input.footerNote, 30),
     theme, design: Object.hasOwn(designs, input.design) ? input.design : legacyThemes[theme],
     interval: Number.isInteger(interval) && interval >= 2 && interval <= 30 ? interval : 5,
     transitionMs: Number.isInteger(transitionMs) && transitionMs >= 200 && transitionMs <= 1800 ? transitionMs : 600,

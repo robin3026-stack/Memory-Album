@@ -57,6 +57,15 @@ function fileHeaders(file) {
   return validId(file.resourceKey) ? { 'X-Goog-Drive-Resource-Keys': `${file.id}/${file.resourceKey}` } : {};
 }
 
+function waitForRetry(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(new DOMException('Aborted', 'AbortError')); return; }
+    const onAbort = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); };
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve(); }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
 async function request(path, options = {}) {
   const { publicRead = false, upload = false, verifyAccount = false, file, ...init } = options;
   const url = new URL(`${upload ? uploads : api}/${path}`);
@@ -69,7 +78,21 @@ async function request(path, options = {}) {
     if (!verifyAccount && !session.accountKey) throw new Error('승인된 Memory-Album 운영자 계정으로 연결해 주세요.');
     headers.set('Authorization', `Bearer ${session.token}`);
   }
-  const response = await fetch(url, { ...init, headers, cache: 'no-store', referrerPolicy: 'strict-origin' });
+  const canRetry = publicRead || !init.method || init.method === 'GET' || init.method === 'HEAD';
+  const delays = canRetry ? [400, 1000] : [];
+  let response;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      response = await fetch(url, { ...init, headers, cache: 'no-store', referrerPolicy: 'strict-origin' });
+      break;
+    } catch (error) {
+      if (error.name === 'AbortError' || init.signal?.aborted) throw error;
+      if (attempt >= delays.length) {
+        throw new Error('네트워크 연결이 불안정합니다. 잠시 후 다시 열어 주세요.');
+      }
+      await waitForRetry(delays[attempt], init.signal);
+    }
+  }
   if (response.ok) return response;
   if (!publicRead && response.status === 401) disconnect();
   const message = response.status === 404 && publicRead ? '공개 앨범 또는 사진을 찾을 수 없습니다.'

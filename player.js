@@ -38,7 +38,7 @@ export function mountPlayer(root, album, options = {}) {
       </div><div class="timeline"><input class="seek" aria-label="재생 위치" type="range" min="0" max="1" step=".1" value="0" disabled>
         <div class="time"><span>0:00</span><span>0:00</span></div></div>
       <p class="player-error" role="status" hidden></p></div>
-      <div class="list-block"><h3>플레이리스트</h3><ol class="playlist"></ol></div>
+      <div class="list-block"><div class="list-header"><h3>PlayList</h3><span class="playlist-credit"></span></div><ol class="playlist"></ol></div>
       <audio preload="metadata"></audio>
     </section></div>`;
 
@@ -55,6 +55,7 @@ export function mountPlayer(root, album, options = {}) {
   find('time').dateTime = album.date;
   find('time').textContent = album.date.replaceAll('-', '.');
   find('.note').textContent = album.note;
+  find('.playlist-credit').textContent = album.playlistCredit || '';
 
   const [previous, toggle, next] = root.querySelectorAll('.transport button');
   const [elapsed, duration] = root.querySelectorAll('.time span');

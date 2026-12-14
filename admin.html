@@ -34,6 +34,7 @@
               <label>행사명<input name="event" required maxlength="100" autocomplete="off"></label>
               <label>학과명<input name="department" maxlength="100" autocomplete="off"></label>
               <label>행사 날짜<input name="date" type="date"></label>
+              <label>하단 바 문구 (이용약관 옆)<input name="footerNote" maxlength="30" placeholder="모바일 1줄 기준 한글 8~10자" autocomplete="off"></label>
               <label class="span-full">행사 소개<textarea name="note" rows="3" maxlength="500"></textarea></label></div>
             </section>
             <section class="card">
@@ -45,6 +46,7 @@
             </section>
             <section class="card">
               <div class="card-heading"><h2>공통 음악</h2></div>
+              <label class="music-credit">플레이리스트 옆 문구<input name="playlistCredit" maxlength="60" placeholder="예: COMPOSED BY JYB" autocomplete="off"></label>
               <label class="music-add">등록할 곡<select id="music-select"></select></label>
               <button type="button" id="add-track">곡 추가</button>
               <ol id="tracks" class="media-list"></ol>
