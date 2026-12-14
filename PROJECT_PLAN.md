@@ -1,6 +1,8 @@
 # Memory-Album 개발 및 운영 기록
 
-## PlayList 크레딧 · 고정 하단 바 · Drive 자동 재시도 · 2026년 12월 14일
+## PlayList 크레딧 · 고정 하단 바 · Drive 자동 재시도 · 곡 표기 수정 · 2026년 12월 15일
+
+- `admin.html`, `admin.js`, `album.js`, `player.js`, `style.css`에 관리자 체크박스(`플레이리스트 순서 숫자 직접 수정`)와 곡별 숫자·문자 자유 입력(최대 12자, `customTrackNumbers`, `trackNumbers`) 기능을 추가했다.
 
 - `admin.html`, `admin.js`, `album.js`, `player.js`, `player.css`에 관리자 입력 필드 `플레이리스트 옆 문구`(`playlistCredit`, 예: `COMPOSED BY JYB`)와 `PlayList | 문구 | 스크롤해서 더 보기` 구분선 레이아웃을 추가했다.
 - `index.html`, `viewer.js`, `style.css`, `album.js`, `admin.html`에 스크롤 중에도 항상 보이는 1줄 고정 하단 바(`개인정보처리방침 · 이용약관` | `footerNote` | `라포에버(RaForever)`)와 본문 하단 여백을 적용했다(사진 전체 화면 시 자동 숨김).

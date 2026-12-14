@@ -207,7 +207,8 @@ export function mountPlayer(root, album, options = {}) {
     const number = document.createElement('span'), title = document.createElement('span');
     number.className = 'track-number';
     number.setAttribute('aria-hidden', 'true');
-    number.textContent = String(index + 1).padStart(2, '0');
+    number.textContent = album.customTrackNumbers && song.displayNumber
+      ? String(song.displayNumber) : String(index + 1).padStart(2, '0');
     title.textContent = song.title;
     button.type = 'button';
     button.append(number, title);

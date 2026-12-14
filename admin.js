@@ -23,7 +23,8 @@ function status(text, warning = false) {
 }
 
 function setFields() {
-  for (const key of infoFields) controls[key].value = draft[key];
+  for (const key of infoFields) controls[key].value = draft[key] ?? '';
+  controls.customTrackNumbers.checked = Boolean(draft.customTrackNumbers);
 }
 
 function renderPublication() {
@@ -109,7 +110,7 @@ function makeButton(text, action) {
   return button;
 }
 
-function mediaRow(label, actions, thumbnail) {
+function mediaRow(label, actions, leading) {
   const li = document.createElement('li'), name = document.createElement('span');
   const buttons = document.createElement('div');
   name.textContent = label;
@@ -120,7 +121,7 @@ function mediaRow(label, actions, thumbnail) {
     button.disabled = Boolean(disabled);
     buttons.append(button);
   }
-  if (thumbnail) li.append(thumbnail);
+  if (leading) li.append(leading);
   li.append(name, buttons);
   return li;
 }
@@ -170,6 +171,31 @@ function thumbnail(photo) {
   return image;
 }
 
+function trackOrderControl(id, title, index) {
+  if (!draft.customTrackNumbers) {
+    const badge = document.createElement('span');
+    badge.className = 'track-order-badge';
+    badge.textContent = String(index + 1).padStart(2, '0');
+    return badge;
+  }
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = 12;
+  input.className = 'track-order-input';
+  const fallback = String(index + 1).padStart(2, '0');
+  input.placeholder = fallback;
+  input.value = draft.trackNumbers?.[id] ?? fallback;
+  input.setAttribute('aria-label', `${title} 표시 순서`);
+  input.addEventListener('input', () => {
+    draft.trackNumbers ??= {};
+    const value = input.value.trim().slice(0, 12);
+    if (value) draft.trackNumbers[id] = value;
+    else delete draft.trackNumbers[id];
+    dirty = true;
+  });
+  return input;
+}
+
 function renderMedia() {
   clearThumbnails();
   const actions = (kind, index) => [
@@ -181,9 +207,10 @@ function renderMedia() {
     ...actions('photos', index), ['교체', () => { replaceId = photo.id; replacement.click(); }],
     ['삭제', () => remove('photos', index)],
   ], thumbnail(photo))));
-  trackList.replaceChildren(...draft.tracks.map((id, index) => mediaRow(music.find(track => track.id === id).title, [
-    ...actions('tracks', index), ['삭제', () => remove('tracks', index)],
-  ])));
+  trackList.replaceChildren(...draft.tracks.map((id, index) => {
+    const song = music.find(track => track.id === id);
+    return mediaRow(song.title, [...actions('tracks', index), ['삭제', () => remove('tracks', index)]], trackOrderControl(id, song.title, index));
+  }));
   musicSelect.replaceChildren(...music.filter(track => !draft.tracks.includes(track.id)).map(({ id, title }) => new Option(title, id)));
   if (!musicSelect.length) musicSelect.add(new Option('추가할 곡이 없습니다.', ''));
   const unavailable = !musicSelect.value;
@@ -263,6 +290,10 @@ editor.addEventListener('input', event => {
 photoInput.addEventListener('change', () => addPhotos(photoInput));
 replacement.addEventListener('change', () => addPhotos(replacement, replaceId));
 get('add-track').onclick = () => { if (musicSelect.value) { draft.tracks.push(musicSelect.value); changed(); } };
+get('custom-track-numbers').addEventListener('change', event => {
+  draft.customTrackNumbers = event.target.checked;
+  changed();
+});
 get('new-album').onclick = () => {
   if (!allowDiscard()) return;
   for (const button of get('albums').querySelectorAll('button')) button.removeAttribute('aria-current');

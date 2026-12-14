@@ -115,6 +115,8 @@ textarea { resize: vertical; }
 .media-list li > span { flex: 1 1 7rem; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
 .media-list img { display: block; width: 42px; height: 42px; border-radius: 6px; object-fit: cover; background: var(--paper); }
 .media-list img.unavailable { outline: 1px dashed #a16961; }
+.track-order-badge { flex: 0 0 auto !important; min-width: 2.2rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+.track-order-input { flex: 0 0 auto; width: 4.8rem; min-height: 36px; padding: .25rem .4rem; border: 1px solid #cbd4cb; border-radius: 7px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 650; }
 .row-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
 .row-actions button { padding-inline: .5rem; }
 .music-credit { display: block; margin-bottom: .7rem; max-width: 24rem; }

@@ -28,7 +28,7 @@ export function emptyAlbum() {
   return {
     version: 1, revision: null, title: '', event: '', department: '', date: '', note: '', playlistCredit: '', footerNote: '',
     theme: 'forest', design: 'cinematic', interval: 5, transitionMs: 600, effect: 'crossfade',
-    playback: 'sequential', tracks: [], photos: [],
+    playback: 'sequential', customTrackNumbers: false, trackNumbers: {}, tracks: [], photos: [],
   };
 }
 
@@ -57,6 +57,15 @@ export function normalizeAlbum(input) {
   const interval = Number(input.interval);
   const transitionMs = Number(input.transitionMs);
   const theme = Object.hasOwn(legacyThemes, input.theme) ? input.theme : 'forest';
+  const trackNumbers = {};
+  if (input.trackNumbers && typeof input.trackNumbers === 'object') {
+    for (const id of Object.keys(input.trackNumbers)) {
+      if (!tracks.has(id)) continue;
+      const raw = input.trackNumbers[id];
+      const label = typeof raw === 'number' && Number.isFinite(raw) ? String(raw) : string(raw, 12);
+      if (label) trackNumbers[id] = label;
+    }
+  }
   return {
     version: 1, revision: validId(input.revision) ? input.revision : null,
     title: string(input.title, 100), event: string(input.event, 100), department: string(input.department, 100),
@@ -68,6 +77,7 @@ export function normalizeAlbum(input) {
     effect: Object.hasOwn(effects, input.effect) ? input.effect
       : Object.hasOwn(legacyEffects, input.effect) ? legacyEffects[input.effect] : 'crossfade',
     playback: Object.hasOwn(playbackModes, input.playback) ? input.playback : 'sequential',
+    customTrackNumbers: input.customTrackNumbers === true, trackNumbers,
     tracks: [...new Set(input.tracks.filter(id => tracks.has(id)))], photos: [...photos.values()],
   };
 }
@@ -83,7 +93,9 @@ export function playerAlbum(album, loadPhoto) {
   return {
     ...album,
     tracks: album.tracks.map(id => tracks.get(id)).filter(Boolean).map(track => ({
-      ...track, src: new URL(track.path, import.meta.url).href,
+      ...track,
+      displayNumber: album.customTrackNumbers ? album.trackNumbers?.[track.id] : undefined,
+      src: new URL(track.path, import.meta.url).href,
     })),
     photos: album.photos.map(photo => {
       if (photo.file) return { ...photo, load: () => photo.file };
