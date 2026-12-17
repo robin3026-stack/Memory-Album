@@ -28,7 +28,7 @@ export function emptyAlbum() {
   return {
     version: 1, revision: null, title: '', event: '', department: '', date: '', note: '', playlistCredit: '', footerNote: '',
     theme: 'forest', design: 'cinematic', interval: 5, transitionMs: 600, effect: 'crossfade',
-    playback: 'sequential', customTrackNumbers: false, trackNumbers: {}, tracks: [], photos: [],
+    playback: 'sequential', customTrackNumbers: false, trackNumbers: {}, trackTitles: {}, tracks: [], photos: [],
   };
 }
 
@@ -66,6 +66,14 @@ export function normalizeAlbum(input) {
       if (label) trackNumbers[id] = label;
     }
   }
+  const trackTitles = {};
+  if (input.trackTitles && typeof input.trackTitles === 'object') {
+    for (const id of Object.keys(input.trackTitles)) {
+      if (!tracks.has(id)) continue;
+      const label = string(input.trackTitles[id], 100);
+      if (label) trackTitles[id] = label;
+    }
+  }
   return {
     version: 1, revision: validId(input.revision) ? input.revision : null,
     title: string(input.title, 100), event: string(input.event, 100), department: string(input.department, 100),
@@ -77,7 +85,7 @@ export function normalizeAlbum(input) {
     effect: Object.hasOwn(effects, input.effect) ? input.effect
       : Object.hasOwn(legacyEffects, input.effect) ? legacyEffects[input.effect] : 'crossfade',
     playback: Object.hasOwn(playbackModes, input.playback) ? input.playback : 'sequential',
-    customTrackNumbers: input.customTrackNumbers === true, trackNumbers,
+    customTrackNumbers: input.customTrackNumbers === true, trackNumbers, trackTitles,
     tracks: [...new Set(input.tracks.filter(id => tracks.has(id)))], photos: [...photos.values()],
   };
 }
@@ -89,11 +97,30 @@ export function viewerUrl(identity) {
   return url.href;
 }
 
+/** Return filename without extension for a catalog track. */
+export function trackFileStem(track) {
+  const filename = typeof track?.path === 'string' ? track.path.split('/').pop() ?? '' : '';
+  return filename.replace(/\.[^.]+$/, '').trim();
+}
+
+/** Return the fallback display title for a catalog track. */
+export function defaultTrackTitle(track) {
+  const title = typeof track?.title === 'string' ? track.title.trim() : '';
+  return title || trackFileStem(track) || track?.id || '제목 없는 곡';
+}
+
+/** Resolve the effective display title using custom album overrides when set. */
+export function resolveTrackTitle(track, trackTitles) {
+  const custom = typeof trackTitles?.[track?.id] === 'string' ? trackTitles[track.id].trim() : '';
+  return custom || defaultTrackTitle(track);
+}
+
 export function playerAlbum(album, loadPhoto) {
   return {
     ...album,
     tracks: album.tracks.map(id => tracks.get(id)).filter(Boolean).map(track => ({
       ...track,
+      title: resolveTrackTitle(track, album.trackTitles),
       displayNumber: album.customTrackNumbers ? album.trackNumbers?.[track.id] : undefined,
       src: new URL(track.path, import.meta.url).href,
     })),

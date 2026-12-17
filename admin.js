@@ -1,5 +1,8 @@
 import { config, isLocalPreview, music } from './config.js';
-import { designs, effects, emptyAlbum, normalizeAlbum, playbackModes, playerAlbum, samplePhotos, viewerUrl } from './album.js';
+import {
+  defaultTrackTitle, designs, effects, emptyAlbum, normalizeAlbum,
+  playbackModes, playerAlbum, resolveTrackTitle, samplePhotos, trackFileStem, viewerUrl,
+} from './album.js';
 import { mountPlayer } from './player.js';
 import { local } from './local.js';
 import { connect, connected, disconnect, drive, prepareGoogle } from './drive.js';
@@ -110,19 +113,25 @@ function makeButton(text, action) {
   return button;
 }
 
-function mediaRow(label, actions, leading) {
-  const li = document.createElement('li'), name = document.createElement('span');
+function mediaRow(label, actions, leading, titleControl) {
+  const li = document.createElement('li');
   const buttons = document.createElement('div');
-  name.textContent = label;
+  const textLabel = typeof label === 'string' ? label : '';
   buttons.className = 'row-actions';
   for (const [text, callback, disabled] of actions) {
     const button = makeButton(text, callback);
-    button.setAttribute('aria-label', `${label} ${text}`);
+    button.setAttribute('aria-label', `${textLabel} ${text}`);
     button.disabled = Boolean(disabled);
     buttons.append(button);
   }
   if (leading) li.append(leading);
-  li.append(name, buttons);
+  if (titleControl) {
+    li.append(titleControl, buttons);
+  } else {
+    const name = document.createElement('span');
+    name.textContent = textLabel;
+    li.append(name, buttons);
+  }
   return li;
 }
 
@@ -139,7 +148,11 @@ function move(kind, index, step) {
 }
 
 function remove(kind, index) {
-  draft[kind].splice(index, 1);
+  const [removed] = draft[kind].splice(index, 1);
+  if (kind === 'tracks' && removed) {
+    delete draft.trackNumbers?.[removed];
+    delete draft.trackTitles?.[removed];
+  }
   changed();
 }
 
@@ -196,6 +209,25 @@ function trackOrderControl(id, title, index) {
   return input;
 }
 
+function trackTitleControl(song) {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = 100;
+  input.className = 'track-title-input';
+  const fallback = defaultTrackTitle(song);
+  input.placeholder = fallback;
+  input.value = resolveTrackTitle(song, draft.trackTitles);
+  input.setAttribute('aria-label', `${fallback} 표시 제목`);
+  input.addEventListener('input', () => {
+    draft.trackTitles ??= {};
+    const value = input.value.trim().slice(0, 100);
+    if (value) draft.trackTitles[song.id] = value;
+    else delete draft.trackTitles[song.id];
+    dirty = true;
+  });
+  return input;
+}
+
 function renderMedia() {
   clearThumbnails();
   const actions = (kind, index) => [
@@ -209,9 +241,10 @@ function renderMedia() {
   ], thumbnail(photo))));
   trackList.replaceChildren(...draft.tracks.map((id, index) => {
     const song = music.find(track => track.id === id);
-    return mediaRow(song.title, [...actions('tracks', index), ['삭제', () => remove('tracks', index)]], trackOrderControl(id, song.title, index));
+    const title = resolveTrackTitle(song, draft.trackTitles);
+    return mediaRow(title, [...actions('tracks', index), ['삭제', () => remove('tracks', index)]], trackOrderControl(id, title, index), trackTitleControl(song));
   }));
-  musicSelect.replaceChildren(...music.filter(track => !draft.tracks.includes(track.id)).map(({ id, title }) => new Option(title, id)));
+  musicSelect.replaceChildren(...music.filter(track => !draft.tracks.includes(track.id)).map(track => new Option(defaultTrackTitle(track), track.id)));
   if (!musicSelect.length) musicSelect.add(new Option('추가할 곡이 없습니다.', ''));
   const unavailable = !musicSelect.value;
   musicSelect.disabled = get('add-track').disabled = unavailable;
@@ -289,7 +322,16 @@ editor.addEventListener('input', event => {
 });
 photoInput.addEventListener('change', () => addPhotos(photoInput));
 replacement.addEventListener('change', () => addPhotos(replacement, replaceId));
-get('add-track').onclick = () => { if (musicSelect.value) { draft.tracks.push(musicSelect.value); changed(); } };
+get('add-track').onclick = () => {
+  const song = music.find(track => track.id === musicSelect.value);
+  if (!song) return;
+  draft.tracks.push(song.id);
+  draft.trackTitles ??= {};
+  if (!draft.trackTitles[song.id]) {
+    draft.trackTitles[song.id] = trackFileStem(song) || defaultTrackTitle(song);
+  }
+  changed();
+};
 get('custom-track-numbers').addEventListener('change', event => {
   draft.customTrackNumbers = event.target.checked;
   changed();
