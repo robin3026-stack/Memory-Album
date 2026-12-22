@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="only light">
-  <meta name="referrer" content="strict-origin">
-  <title>Memory Album</title>
-  <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./player.css">
-  <script type="module" src="./viewer.js?v=tab1"></script>
+  <meta http-equiv="refresh" content="1;url=https://memory-album.giyufe.workers.dev/index.html">
+  <title>진안 치유음로(音路) · Memory Album</title>
+  <script>
+    location.replace('https://memory-album.giyufe.workers.dev/index.html' + location.search + location.hash);
+  </script>
+  <style>
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #00428D; color: #fff; font-family: system-ui, sans-serif; text-align: center; padding: 1.5rem; }
+    a { color: #FFE866; font-weight: 700; }
+  </style>
 </head>
-<body class="viewer-page">
-  <main class="viewer">
-    <p class="message" id="message" role="status">앨범을 불러오는 중입니다.</p>
-    <article id="album" hidden></article>
-  </main>
-  <footer class="privacy-footer"><span class="footer-links"><a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a></span><span class="footer-note" id="footer-note"></span></footer>
+<body>
+  <p>앨범으로 이동 중입니다... <a id="fallback" href="https://memory-album.giyufe.workers.dev/index.html">바로 열기</a></p>
+  <script>
+    document.getElementById('fallback').href = 'https://memory-album.giyufe.workers.dev/index.html' + location.search + location.hash;
+  </script>
 </body>
 </html>
