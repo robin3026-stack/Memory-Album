@@ -6,6 +6,7 @@ export const designs = {
   hifi: 'Digital Hi-Fi',
   aurora: '오로라 글래스 (Aurora Glass)',
   livinglab: '창경&AI융합',
+  jinan1: '진안1 (치유음로)',
 };
 export const effects = {
   crossfade: '크로스페이드', 'soft-fade': '소프트 페이드',

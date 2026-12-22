@@ -834,3 +834,71 @@ a.bridge-chip:hover .bridge-arrow { transform: translate(1px, -1px); }
     -webkit-backdrop-filter: none;
   }
 }
+
+
+/* ==========================================================================
+   Jinan1 (진안1 치유음로: Warm Cream, Deep Forest Green & Gold)
+   ========================================================================== */
+.album-player[data-design='jinan1'] {
+  color-scheme: light;
+  --player-ink: #1a3028;
+  --player-muted: #6d7a73;
+  --player-line: #e2e4d8;
+  --player-edge: #e9e7dc;
+  --player-accent: #1d503e;
+  background: radial-gradient(circle at 50% 0%, #f7f3e9, #e7e9e2 80%);
+  color: #1a3028;
+}
+[data-design='jinan1'] .album-heading {
+  background: linear-gradient(140deg, #112c25 4%, #275643 68%, #44644d 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 1.05rem 1.2rem;
+  box-shadow: 0 12px 30px rgba(23, 62, 44, .18);
+}
+[data-design='jinan1'] .album-brand { color: #f2dba8; }
+[data-design='jinan1'] .album-brand i { background: #e3c38f; }
+[data-design='jinan1'] .event-meta { color: #dce8dc; }
+[data-design='jinan1'] .album-heading h1 { color: #fff; }
+[data-design='jinan1'] .album-heading .note { color: #f3f1e7; }
+[data-design='jinan1'] .gallery {
+  background: #fffefa;
+  border: 1px solid #e9e7dc;
+  border-radius: 18px;
+  padding: .45rem .45rem .25rem;
+  box-shadow: 0 5px 23px rgba(30, 57, 41, .06);
+}
+[data-design='jinan1'] .frame { border-radius: 13px; background: #102e27; }
+[data-design='jinan1'] .photo-controls :is(button, .photo-count) { color: #173d32; }
+[data-design='jinan1'] .music-card {
+  background: #fffefa;
+  border: 1px solid #e2e4d8;
+  border-radius: 18px;
+  box-shadow: 0 5px 23px rgba(30, 57, 41, .06);
+}
+[data-design='jinan1'] .music-icon {
+  background: linear-gradient(140deg, #285844, #dbceaa);
+  color: #fff;
+}
+[data-design='jinan1'] .transport .play-button {
+  background: #1d503e;
+  border-color: #1d503e;
+  color: #fff;
+  box-shadow: 0 6px 12px rgba(29, 74, 49, .2);
+}
+[data-design='jinan1'] .seek::-webkit-slider-runnable-track { background: #e5ebe4; }
+[data-design='jinan1'] .seek::-webkit-slider-thumb { background: #356b4e; }
+[data-design='jinan1'] .seek::-moz-range-progress { background: #376f51; }
+[data-design='jinan1'] .playlist button {
+  background: #fff;
+  border: 1px solid #e8eae3;
+  color: #1a3028;
+}
+[data-design='jinan1'] .playlist button[aria-current] {
+  background: #eef3ec;
+  border-color: #78977e;
+  color: #255b42;
+}
+[data-design='jinan1'] .playlist button[aria-current] .track-number {
+  color: #255b42;
+}
