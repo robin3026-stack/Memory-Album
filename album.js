@@ -123,7 +123,8 @@ export function defaultTrackTitle(track) {
 /** Resolve the effective display title using custom album overrides when set. */
 export function resolveTrackTitle(track, trackTitles) {
   const custom = typeof trackTitles?.[track?.id] === 'string' ? trackTitles[track.id].trim() : '';
-  return custom || defaultTrackTitle(track);
+  if (custom && custom !== track?.id) return custom;
+  return defaultTrackTitle(track);
 }
 
 export function playerAlbum(album, loadPhoto, albumId = '') {
