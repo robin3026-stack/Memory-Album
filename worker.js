@@ -189,8 +189,9 @@ export default {
       }
 
       // PUT /api/admin/albums/:albumId/photos/:photoId
-      if (photoMatch && request.method === 'PUT') {
-        const [, albumId, photoId] = photoMatch;
+      const adminPhotoMatch = /^\/api\/admin\/albums\/([\w-]{1,128})\/photos\/([\w-]{1,128})$/.exec(pathname);
+      if (adminPhotoMatch && request.method === 'PUT') {
+        const [, albumId, photoId] = adminPhotoMatch;
         const contentType = request.headers.get('Content-Type') || 'image/jpeg';
         if (!contentType.startsWith('image/')) {
           return json({ error: '이미지 파일만 업로드할 수 있습니다.' }, 400);
