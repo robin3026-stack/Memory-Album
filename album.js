@@ -87,6 +87,7 @@ export function normalizeAlbum(input) {
   }
   return {
     version: 1, revision: validId(input.revision) ? input.revision : null,
+    brandTitle: string(input.brandTitle, 60),
     title: string(input.title, 100), event: string(input.event, 100), department: string(input.department, 100),
     date: /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : '', note: string(input.note, 500),
     playlistCredit: string(input.playlistCredit, 60), footerNote: string(input.footerNote, 30),

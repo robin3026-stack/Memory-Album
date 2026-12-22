@@ -12,7 +12,7 @@ const photoLayer = '<div class="photo-layer" hidden><div class="photo-fill" aria
 export function mountPlayer(root, album, options = {}) {
   root.classList.add('album-player');
   root.innerHTML = `<div class="album-shell">
-    <header class="album-heading"><div class="album-brand"><i aria-hidden="true"></i> 진안 치유음로(音路)</div>
+    <header class="album-heading"><div class="album-brand"><i aria-hidden="true"></i> <span class="brand-text"></span></div>
       <div class="event-meta"><span class="event"></span><span class="department"></span><time></time></div>
       <h1></h1><p class="note"></p><div class="department-bridge" hidden><a class="bridge-chip remember" href="https://blog.naver.com/2022startup" target="_blank" rel="noopener noreferrer" title="창업경영금융학과 블로그 바로가기"><span class="bridge-kicker">REMEMBER</span><span class="bridge-name">창업경영금융학과</span><span class="bridge-arrow" aria-hidden="true">↗</span></a><a class="bridge-chip welcome" href="https://blog.naver.com/2026startup" target="_blank" rel="noopener noreferrer" title="AI융합비즈니스학과 블로그 바로가기"><span class="bridge-kicker">WELCOME</span><span class="bridge-name">AI융합비즈니스학과</span><span class="bridge-arrow" aria-hidden="true">↗</span></a></div></header>
     <section class="gallery" aria-label="행사 사진"><figure class="frame" data-effect="none">
@@ -49,6 +49,7 @@ export function mountPlayer(root, album, options = {}) {
     find('.department-bridge').hidden = resolved !== 'livinglab';
   };
   setDesign(album.design);
+  find('.brand-text').textContent = album.brandTitle || '진안 치유음로(音路)';
   find('.event').textContent = album.event;
   find('.department').textContent = album.department;
   find('h1').textContent = album.title || '행사 앨범';

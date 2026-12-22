@@ -17,7 +17,7 @@ const get = id => document.getElementById(id);
 const editor = get('editor'), fields = get('editor-fields');
 const controls = editor.elements;
 const photoInput = get('photo-files'), audioInput = get('audio-files'), replacement = get('replacement'), musicSelect = get('music-select');
-const infoFields = ['title', 'event', 'department', 'date', 'note', 'playlistCredit', 'footerNote', 'design', 'playback', 'interval', 'transitionMs', 'effect'];
+const infoFields = ['brandTitle', 'title', 'event', 'department', 'date', 'note', 'playlistCredit', 'footerNote', 'design', 'playback', 'interval', 'transitionMs', 'effect'];
 let identity = {}, draft = emptyAlbum(), published = false, dirty = false, busy = false;
 let previewPlayer, replaceId, draftKey;
 let draftScope = isLocal ? 'local' : null;
