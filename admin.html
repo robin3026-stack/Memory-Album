@@ -49,7 +49,8 @@
               <ol id="photos" class="media-list"></ol>
             </section>
             <section class="card">
-              <div class="card-heading"><h2>공통 음악</h2></div>
+              <div class="card-heading"><h2>음악</h2><label class="file-button" for="audio-files">음원 파일 추가</label>
+              <input id="audio-files" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple class="visually-hidden"></div>
               <label class="music-credit">플레이리스트 옆 문구<input name="playlistCredit" maxlength="60" placeholder="예: COMPOSED BY JYB" autocomplete="off"></label>
               <label class="music-add">등록할 곡<select id="music-select"></select></label>
               <button type="button" id="add-track">곡 추가</button>

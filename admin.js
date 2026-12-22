@@ -16,7 +16,7 @@ const isSignedIn = () => isCloudflare ? r2Connected() : connected();
 const get = id => document.getElementById(id);
 const editor = get('editor'), fields = get('editor-fields');
 const controls = editor.elements;
-const photoInput = get('photo-files'), replacement = get('replacement'), musicSelect = get('music-select');
+const photoInput = get('photo-files'), audioInput = get('audio-files'), replacement = get('replacement'), musicSelect = get('music-select');
 const infoFields = ['title', 'event', 'department', 'date', 'note', 'playlistCredit', 'footerNote', 'design', 'playback', 'interval', 'transitionMs', 'effect'];
 let identity = {}, draft = emptyAlbum(), published = false, dirty = false, busy = false;
 let previewPlayer, replaceId, draftKey;
@@ -244,12 +244,16 @@ function renderMedia() {
     ...actions('photos', index), ['교체', () => { replaceId = photo.id; replacement.click(); }],
     ['삭제', () => remove('photos', index)],
   ], thumbnail(photo))));
-  trackList.replaceChildren(...draft.tracks.map((id, index) => {
-    const song = music.find(track => track.id === id);
+  trackList.replaceChildren(...draft.tracks.map((item, index) => {
+    const isCustom = item && typeof item === 'object' && item.custom;
+    const id = isCustom ? item.id : item;
+    const song = isCustom ? item : music.find(track => track.id === id);
+    if (!song) return null;
     const title = resolveTrackTitle(song, draft.trackTitles);
     return mediaRow(title, [...actions('tracks', index), ['삭제', () => remove('tracks', index)]], trackOrderControl(id, title, index), trackTitleControl(song));
-  }));
-  musicSelect.replaceChildren(...music.filter(track => !draft.tracks.includes(track.id)).map(track => new Option(defaultTrackTitle(track), track.id)));
+  }).filter(Boolean));
+  const usedTrackIds = new Set(draft.tracks.map(item => (typeof item === 'string' ? item : item?.id)));
+  musicSelect.replaceChildren(...music.filter(track => !usedTrackIds.has(track.id)).map(track => new Option(defaultTrackTitle(track), track.id)));
   if (!musicSelect.length) musicSelect.add(new Option('추가할 곡이 없습니다.', ''));
   const unavailable = !musicSelect.value;
   musicSelect.disabled = get('add-track').disabled = unavailable;
@@ -296,6 +300,27 @@ function addPhotos(input, replacing) {
     }
     if (added) changed();
     status(errors.length ? errors.join(' / ') : `${added}장 ${replacing ? '교체' : '추가'}했습니다.`, errors.length > 0);
+  });
+}
+
+if (audioInput) {
+  audioInput.addEventListener('change', () => {
+    const files = [...audioInput.files];
+    audioInput.value = '';
+    if (!files.length) return;
+    let added = 0;
+    const errors = [];
+    for (const file of files) {
+      if (file.size === 0 || file.size > 25 * 1024 * 1024) {
+        errors.push(`${file.name} · 음원은 파일당 25MB 이하여야 합니다.`);
+        continue;
+      }
+      const title = file.name.replace(/\.[^.]+$/, '').trim().slice(0, 100) || '제목 없는 곡';
+      draft.tracks.push({ id: crypto.randomUUID(), title, custom: true, file });
+      added += 1;
+    }
+    if (added) changed();
+    status(errors.length ? errors.join(' / ') : `${added}곡 추가했습니다.`, errors.length > 0);
   });
 }
 
@@ -378,7 +403,7 @@ get('preview').onclick = () => {
   if (!editor.reportValidity()) return;
   const dialog = get('preview-dialog');
   dialog.showModal();
-  previewPlayer = mountPlayer(get('preview-player'), playerAlbum(draftForPreview(), (photo, signal) => storage.photo(identity, photo, signal)));
+  previewPlayer = mountPlayer(get('preview-player'), playerAlbum(draftForPreview(), (photo, signal) => storage.photo(identity, photo, signal), identity?.id));
   updatePreviewDesigns();
 };
 get('preview-dialog').addEventListener('close', () => { previewPlayer?.dispose(); previewPlayer = undefined; });

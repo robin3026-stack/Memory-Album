@@ -165,6 +165,27 @@ export default {
         return new Response(obj.body, { status: 200, headers });
       }
 
+      // Public / Admin audio binary: GET /api/audio/:albumId/:trackId
+      const audioMatch = /^\/api\/audio\/([\w-]{1,128})\/([\w-]{1,128})$/.exec(pathname);
+      if (audioMatch && request.method === 'GET') {
+        const [, albumId, trackId] = audioMatch;
+        const record = await readAlbumRecord(bucket, albumId);
+        if (!record) return json({ error: '음원을 찾을 수 없습니다.' }, 404);
+        const isAdmin = await verifySession(request, env);
+        const inAlbum = record.album?.tracks?.some(t => (typeof t === 'string' ? t : t?.id) === trackId);
+        if (!isAdmin && (!record.published || !inAlbum)) {
+          return json({ error: '음원을 찾을 수 없습니다.' }, 404);
+        }
+        const obj = await bucket.get(`audio/${albumId}/${trackId}`);
+        if (!obj) return json({ error: '음원을 찾을 수 없습니다.' }, 404);
+        const headers = new Headers();
+        obj.writeHttpMetadata(headers);
+        if (!headers.has('Content-Type')) headers.set('Content-Type', 'audio/mpeg');
+        headers.set('Cache-Control', 'no-store');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        return new Response(obj.body, { status: 200, headers });
+      }
+
       // Admin-only routes below
       const isAdmin = await verifySession(request, env);
       if (!isAdmin) return json({ error: '관리자 로그인이 필요합니다.' }, 401);
@@ -208,6 +229,28 @@ export default {
           httpMetadata: { contentType },
         });
         return json({ id: photoId, size: bytes.byteLength });
+      }
+
+      // PUT /api/admin/albums/:albumId/audio/:trackId
+      const adminAudioMatch = /^\/api\/admin\/albums\/([\w-]{1,128})\/audio\/([\w-]{1,128})$/.exec(pathname);
+      if (adminAudioMatch && request.method === 'PUT') {
+        const [, albumId, trackId] = adminAudioMatch;
+        const contentType = request.headers.get('Content-Type') || 'audio/mpeg';
+        if (!contentType.startsWith('audio/') && contentType !== 'application/octet-stream') {
+          return json({ error: '음원 파일만 업로드할 수 있습니다.' }, 400);
+        }
+        const bytes = await request.arrayBuffer();
+        if (bytes.byteLength === 0 || bytes.byteLength > 25 * 1024 * 1024) {
+          return json({ error: '음원 파일은 곡당 25MB 이하여야 합니다.' }, 400);
+        }
+        const used = await totalBucketBytes(bucket);
+        if (used + bytes.byteLength > MAX_STORAGE_BYTES) {
+          return json({ error: 'R2 무료 안전 한도(8 GB)에 도달해 업로드를 중단했습니다.' }, 413);
+        }
+        await bucket.put(`audio/${albumId}/${trackId}`, bytes, {
+          httpMetadata: { contentType },
+        });
+        return json({ id: trackId, size: bytes.byteLength });
       }
 
       // PUT /api/admin/albums/:id (create or update)

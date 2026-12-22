@@ -57,10 +57,21 @@ export function normalizeAlbum(input) {
   const interval = Number(input.interval);
   const transitionMs = Number(input.transitionMs);
   const theme = Object.hasOwn(legacyThemes, input.theme) ? input.theme : 'forest';
+  const normalizedTracks = [];
+  const seenTrackIds = new Set();
+  for (const item of input.tracks) {
+    if (typeof item === 'string' && tracks.has(item) && !seenTrackIds.has(item)) {
+      seenTrackIds.add(item);
+      normalizedTracks.push(item);
+    } else if (item && typeof item === 'object' && item.custom && validId(item.id) && !seenTrackIds.has(item.id)) {
+      seenTrackIds.add(item.id);
+      normalizedTracks.push({ id: item.id, title: string(item.title, 100) || '제목 없는 곡', custom: true });
+    }
+  }
   const trackNumbers = {};
   if (input.trackNumbers && typeof input.trackNumbers === 'object') {
     for (const id of Object.keys(input.trackNumbers)) {
-      if (!tracks.has(id)) continue;
+      if (!seenTrackIds.has(id)) continue;
       const raw = input.trackNumbers[id];
       const label = typeof raw === 'number' && Number.isFinite(raw) ? String(raw) : string(raw, 12);
       if (label) trackNumbers[id] = label;
@@ -69,7 +80,7 @@ export function normalizeAlbum(input) {
   const trackTitles = {};
   if (input.trackTitles && typeof input.trackTitles === 'object') {
     for (const id of Object.keys(input.trackTitles)) {
-      if (!tracks.has(id)) continue;
+      if (!seenTrackIds.has(id)) continue;
       const label = string(input.trackTitles[id], 100);
       if (label) trackTitles[id] = label;
     }
@@ -86,7 +97,7 @@ export function normalizeAlbum(input) {
       : Object.hasOwn(legacyEffects, input.effect) ? legacyEffects[input.effect] : 'crossfade',
     playback: Object.hasOwn(playbackModes, input.playback) ? input.playback : 'sequential',
     customTrackNumbers: input.customTrackNumbers === true, trackNumbers, trackTitles,
-    tracks: [...new Set(input.tracks.filter(id => tracks.has(id)))], photos: [...photos.values()],
+    tracks: normalizedTracks, photos: [...photos.values()],
   };
 }
 
@@ -115,15 +126,31 @@ export function resolveTrackTitle(track, trackTitles) {
   return custom || defaultTrackTitle(track);
 }
 
-export function playerAlbum(album, loadPhoto) {
+export function playerAlbum(album, loadPhoto, albumId = '') {
   return {
     ...album,
-    tracks: album.tracks.map(id => tracks.get(id)).filter(Boolean).map(track => ({
-      ...track,
-      title: resolveTrackTitle(track, album.trackTitles),
-      displayNumber: album.customTrackNumbers ? album.trackNumbers?.[track.id] : undefined,
-      src: new URL(track.path, import.meta.url).href,
-    })),
+    tracks: album.tracks.map(item => {
+      if (typeof item === 'string') {
+        const track = tracks.get(item);
+        if (!track) return null;
+        return {
+          ...track,
+          title: resolveTrackTitle(track, album.trackTitles),
+          displayNumber: album.customTrackNumbers ? album.trackNumbers?.[track.id] : undefined,
+          src: new URL(track.path, import.meta.url).href,
+        };
+      }
+      if (item && typeof item === 'object' && item.custom) {
+        return {
+          id: item.id,
+          title: resolveTrackTitle(item, album.trackTitles),
+          displayNumber: album.customTrackNumbers ? album.trackNumbers?.[item.id] : undefined,
+          custom: true,
+          src: item.file ? URL.createObjectURL(item.file) : (albumId ? `./api/audio/${encodeURIComponent(albumId)}/${encodeURIComponent(item.id)}` : ''),
+        };
+      }
+      return null;
+    }).filter(Boolean),
     photos: album.photos.map(photo => {
       if (photo.file) return { ...photo, load: () => photo.file };
       if (photo.sample) return { ...photo, src: new URL(samplePhotos[photo.id], import.meta.url).href };

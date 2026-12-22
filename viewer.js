@@ -34,7 +34,7 @@ try {
     : drive;
   const photos = demo ? null : photoCache(identity, album, photoBackend);
   mountPlayer(root, playerAlbum(album, (photo, signal) => photos
-    ? photos.load(photo, signal) : storage.photo(identity, photo, signal, true)), {
+    ? photos.load(photo, signal) : storage.photo(identity, photo, signal, true), identity.id), {
     mediaSession: true, validatePhoto: photos?.validate,
   });
 } catch (error) {

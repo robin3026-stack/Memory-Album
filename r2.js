@@ -74,8 +74,21 @@ export const r2 = {
       }
       photos.push({ id: photo.id, name: photo.name });
     }
+    const uploadedTracks = [];
+    for (const [index, item] of draft.tracks.entries()) {
+      if (typeof item === 'string') { uploadedTracks.push(item); continue; }
+      if (item?.custom && item.file) {
+        progress(`음원 ${index + 1} / ${draft.tracks.length} 업로드 중`);
+        await apiFetch(`/api/admin/albums/${encodeURIComponent(identity.id)}/audio/${encodeURIComponent(item.id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': item.file.type || 'audio/mpeg' },
+          body: item.file,
+        });
+      }
+      if (item?.custom) uploadedTracks.push({ id: item.id, title: item.title, custom: true });
+    }
     progress('앨범 공개본 저장 중');
-    const album = normalizeAlbum({ ...draft, photos, revision: crypto.randomUUID() });
+    const album = normalizeAlbum({ ...draft, photos, tracks: uploadedTracks, revision: crypto.randomUUID() });
     const data = await (await apiFetch(`/api/admin/albums/${encodeURIComponent(identity.id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
