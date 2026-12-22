@@ -6,10 +6,13 @@ import {
 import { mountPlayer } from './player.js';
 import { local } from './local.js';
 import { connect, connected, disconnect, drive, prepareGoogle } from './drive.js';
+import { r2, connected as r2Connected, disconnect as r2Disconnect } from './r2.js';
 import { drafts } from './drafts.js';
 
 const isLocal = isLocalPreview;
-const storage = isLocal ? local : drive;
+const isCloudflare = !isLocal && config.mode === 'cloudflare';
+const storage = isLocal ? local : isCloudflare ? r2 : drive;
+const isSignedIn = () => isCloudflare ? r2Connected() : connected();
 const get = id => document.getElementById(id);
 const editor = get('editor'), fields = get('editor-fields');
 const controls = editor.elements;
@@ -68,11 +71,13 @@ async function run(action) {
   catch (error) { status(error.message || '작업에 실패했습니다.', true); }
   finally {
     busy = fields.disabled = get('disconnect').disabled = get('connect').disabled = false;
+    get('cf-connect').disabled = false;
     get('albums').inert = false;
     get('draft-list').disabled = false;
-    get('new-album').disabled = !isLocal && (!connected() || !draftScope);
-    get('disconnect').hidden = isLocal || !connected();
-    get('connect').hidden = isLocal || connected();
+    get('new-album').disabled = !isLocal && (!isSignedIn() || !draftScope);
+    get('disconnect').hidden = isLocal || !isSignedIn();
+    get('connect').hidden = isLocal || isCloudflare || isSignedIn();
+    get('cf-login').hidden = !isCloudflare || isSignedIn();
   }
 }
 
@@ -344,7 +349,7 @@ get('new-album').onclick = () => {
   controls.title.focus();
 };
 get('save-draft').onclick = () => void run(async () => {
-  if (!draftScope || (!isLocal && !connected())) throw new Error('운영자 Google 계정을 다시 연결해 주세요.');
+  if (!draftScope || (!isLocal && !isSignedIn())) throw new Error('관리자 연결을 다시 해 주세요.');
   await drafts.save({ scope: draftScope, key: draftKey, identity, album: draft });
   dirty = false;
   await refreshDraftList();
@@ -355,7 +360,7 @@ get('draft-list').onchange = event => {
   event.target.value = '';
   if (!key || !allowDiscard()) return;
   void run(async () => {
-    if (!draftScope || (!isLocal && !connected())) throw new Error('운영자 Google 계정을 다시 연결해 주세요.');
+    if (!draftScope || (!isLocal && !isSignedIn())) throw new Error('관리자 연결을 다시 해 주세요.');
     const saved = await drafts.read(draftScope, key);
     if (!saved) throw new Error('저장된 초안을 찾을 수 없습니다.');
     const current = saved.identity.id ? await storage.open(saved.identity) : null;
@@ -382,7 +387,7 @@ editor.addEventListener('submit', event => {
   if (!isLocal && !get('consent').checked) { status('사진과 앨범 링크 공개에 동의해 주세요.', true); return; }
   if (!draft.title.trim() || !draft.event.trim()) { status('앨범 제목과 행사명을 입력해 주세요.', true); return; }
   void run(async () => {
-    if (!draftScope || (!isLocal && !connected())) throw new Error('운영자 Google 계정을 다시 연결해 주세요.');
+    if (!draftScope || (!isLocal && !isSignedIn())) throw new Error('관리자 연결을 다시 해 주세요.');
     status('게시 중입니다.');
     const savedKey = draftKey;
     try {
@@ -431,6 +436,36 @@ if (isLocal) {
     get('albums').querySelector('[data-album="demo"]').setAttribute('aria-current', 'true');
     await refreshDraftList();
   });
+} else if (isCloudflare) {
+  get('storage-state').textContent = 'Cloudflare R2 저장소로 행사 앨범을 관리합니다.';
+  get('cf-login').hidden = false;
+  get('cf-login').addEventListener('submit', event => {
+    event.preventDefault();
+    const password = get('cf-password').value;
+    void run(async () => {
+      const nextScope = await r2.connect(password);
+      get('cf-password').value = '';
+      draftScope = nextScope;
+      await refreshList();
+      await refreshDraftList();
+      status('Cloudflare R2에 연결했습니다.');
+    });
+  });
+  get('disconnect').onclick = () => {
+    if (!allowDiscard()) return;
+    r2Disconnect();
+    draftScope = null;
+    clearThumbnails();
+    dirty = false;
+    identity = {};
+    draft = emptyAlbum();
+    published = false;
+    get('albums').replaceChildren();
+    get('draft-choice').hidden = true;
+    editor.hidden = get('disconnect').hidden = get('new-album').disabled = true;
+    get('cf-login').hidden = false;
+    status('연결을 해제했습니다.');
+  };
 } else if (config.mode === 'drive') {
   get('storage-state').textContent = '운영자 Google 계정으로 연결해 행사 앨범을 관리합니다.';
   get('connect').hidden = false;
